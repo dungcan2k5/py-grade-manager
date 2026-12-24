@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>HelpDialog</class>
+  <widget class="QDialog" name="HelpDialog">
+    <property name="windowTitle"><string>Hướng dẫn</string></property>
+    <layout class="QVBoxLayout" name="helpLayout">
+      <item>
+        <widget class="QLabel" name="instructions">
+          <property name="text">
+            <string>Thêm môn, ca thi và sinh viên trước khi nhập điểm.
+Chọn ca, nhập hoặc sửa điểm rồi bấm Lưu thay đổi.
+Khóa bảng điểm áp dụng cho toàn bộ ca thi.
+Xuất các dòng đã chọn hoặc toàn bộ kết quả đang lọc.
+
+Bản thử nghiệm chỉ lưu trong bộ nhớ. Đóng ứng dụng sẽ đặt lại dữ liệu.</string>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QPushButton" name="closeButton">
+          <property name="text"><string>Đóng</string></property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>

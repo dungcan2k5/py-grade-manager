@@ -1,0 +1,171 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+  <class>SessionsForm</class>
+  <widget class="QWidget" name="SessionsForm">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>1120</width>
+        <height>670</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>Ca thi &amp; Phòng thi</string>
+    </property>
+    <layout class="QVBoxLayout" name="mainLayout">
+      <item>
+        <widget class="QLabel" name="heading">
+          <property name="text">
+            <string>Ca thi &amp; Phòng thi</string>
+          </property>
+          <property name="font">
+            <font>
+              <pointsize>12</pointsize>
+              <bold>true</bold>
+            </font>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="filters">
+          <item>
+            <widget class="QLabel" name="searchLabel">
+              <property name="text">
+                <string>Tìm kiếm</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QLineEdit" name="search">
+              <property name="placeholderText">
+                <string>Nhập từ khóa</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="addButton">
+              <property name="text">
+                <string>Thêm mới</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <widget class="QTableWidget" name="recordsTable">
+          <property name="editTriggers">
+            <set>QAbstractItemView::NoEditTriggers</set>
+          </property>
+          <property name="selectionBehavior">
+            <enum>QAbstractItemView::SelectRows</enum>
+          </property>
+          <property name="alternatingRowColors">
+            <bool>true</bool>
+          </property>
+          <attribute name="verticalHeaderVisible">
+            <bool>false</bool>
+          </attribute>
+          <attribute name="verticalHeaderDefaultSectionSize">
+            <number>42</number>
+          </attribute>
+          <column>
+            <property name="text">
+              <string>STT</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Mã ca</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Môn thi</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Ca thi</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Phòng</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Ngày giờ</string>
+            </property>
+          </column>
+          <column>
+            <property name="text">
+              <string>Thao tác</string>
+            </property>
+          </column>
+        </widget>
+      </item>
+      <item>
+        <layout class="QHBoxLayout" name="pagination">
+          <item>
+            <spacer name="leftSpace">
+              <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint">
+                <size>
+                  <width>15</width>
+                  <height>15</height>
+                </size>
+              </property>
+            </spacer>
+          </item>
+          <item>
+            <widget class="QPushButton" name="previousButton">
+              <property name="text">
+                <string>Trang trước</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QLabel" name="pageLabel">
+              <property name="text">
+                <string>Trang 1/1</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="nextButton">
+              <property name="text">
+                <string>Trang sau</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <spacer name="rightSpace">
+              <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+              </property>
+              <property name="sizeHint">
+                <size>
+                  <width>15</width>
+                  <height>15</height>
+                </size>
+              </property>
+            </spacer>
+          </item>
+          <item>
+            <widget class="QLabel" name="countLabel">
+              <property name="text">
+                <string>Không có dữ liệu</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+    </layout>
+  </widget>
+  <resources />
+  <connections />
+</ui>

@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+  <class>WindowForm</class>
+  <widget class="QWidget" name="WindowForm">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>1120</width>
+        <height>670</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>Quản lý điểm thi</string>
+    </property>
+    <layout class="QHBoxLayout" name="mainLayout">
+      <item>
+        <layout class="QVBoxLayout" name="sidebar">
+          <item>
+            <widget class="QLabel" name="brand">
+              <property name="text">
+                <string>Quản lý điểm thi</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QListWidget" name="menu">
+              <property name="minimumSize">
+                <size>
+                  <width>200</width>
+                  <height>0</height>
+                </size>
+              </property>
+              <property name="maximumSize">
+                <size>
+                  <width>200</width>
+                  <height>16777215</height>
+                </size>
+              </property>
+              <property name="spacing">
+                <number>5</number>
+              </property>
+              <item>
+                <property name="text">
+                  <string>Quản lý &amp; Nhập điểm</string>
+                </property>
+              </item>
+              <item>
+                <property name="text">
+                  <string>Ca thi &amp; Phòng thi</string>
+                </property>
+              </item>
+              <item>
+                <property name="text">
+                  <string>Danh sách Sinh viên</string>
+                </property>
+              </item>
+              <item>
+                <property name="text">
+                  <string>Danh mục Môn thi</string>
+                </property>
+              </item>
+              <item>
+                <property name="text">
+                  <string>Thống kê &amp; Báo cáo</string>
+                </property>
+              </item>
+              <item>
+                <property name="text">
+                  <string>Quản lý Tài khoản</string>
+                </property>
+              </item>
+            </widget>
+          </item>
+          <item>
+            <widget class="QLabel" name="userLabel">
+              <property name="text">
+                <string>Người dùng</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="helpButton">
+              <property name="text">
+                <string>Hướng dẫn</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="logoutButton">
+              <property name="text">
+                <string>Đăng xuất</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item>
+        <widget class="QWidget" name="pageContainer">
+          <layout class="QVBoxLayout" name="pageLayout">
+            <property name="topMargin">
+              <number>0</number>
+            </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <property name="leftMargin">
+              <number>0</number>
+            </property>
+            <property name="rightMargin">
+              <number>0</number>
+            </property>
+          </layout>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources />
+  <connections />
+</ui>

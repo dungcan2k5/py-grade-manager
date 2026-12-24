@@ -1,0 +1,85 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ui version="4.0">
+  <class>SubjectForm</class>
+  <widget class="QDialog" name="SubjectForm">
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>460</width>
+        <height>236</height>
+      </rect>
+    </property>
+    <property name="windowTitle">
+      <string>Thêm môn thi</string>
+    </property>
+    <layout class="QVBoxLayout" name="mainLayout">
+      <item>
+        <widget class="QLabel" name="heading">
+          <property name="text">
+            <string>Thêm môn thi</string>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QLabel" name="hintLabel">
+          <property name="text">
+            <string />
+          </property>
+        </widget>
+      </item>
+      <item>
+        <layout class="QFormLayout" name="fields">
+          <property name="verticalSpacing">
+            <number>12</number>
+          </property>
+          <item row="0" column="0">
+            <widget class="QLabel" name="label0">
+              <property name="text">
+                <string>Mã môn</string>
+              </property>
+            </widget>
+          </item>
+          <item row="0" column="1">
+            <widget class="QLineEdit" name="input0" />
+          </item>
+          <item row="1" column="0">
+            <widget class="QLabel" name="label1">
+              <property name="text">
+                <string>Tên môn thi</string>
+              </property>
+            </widget>
+          </item>
+          <item row="1" column="1">
+            <widget class="QLineEdit" name="input1" />
+          </item>
+        </layout>
+      </item>
+      <item>
+        <widget class="QLabel" name="errorLabel">
+          <property name="text">
+            <string />
+          </property>
+          <property name="styleSheet">
+            <string>color:#c32b38</string>
+          </property>
+          <property name="wordWrap">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+      <item>
+        <widget class="QPushButton" name="submitButton">
+          <property name="text">
+            <string>Thêm môn thi</string>
+          </property>
+          <property name="default">
+            <bool>true</bool>
+          </property>
+        </widget>
+      </item>
+    </layout>
+  </widget>
+  <resources />
+  <connections />
+</ui>

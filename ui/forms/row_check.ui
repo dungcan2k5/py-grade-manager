@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+  <class>RowCheck</class>
+  <widget class="QCheckBox" name="RowCheck">
+    <property name="accessibleName"><string>Chọn dòng</string></property>
+    <property name="styleSheet"><string>margin-left: 9px;</string></property>
+  </widget>
+  <resources/>
+  <connections/>
+</ui>
