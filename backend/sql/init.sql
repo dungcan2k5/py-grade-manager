@@ -41,5 +41,5 @@ CREATE TABLE IF NOT EXISTS marks (
 
 -- Đảm bảo đồng bộ nếu bảng marks đã được tạo trước khi thêm cột last_updated_by
 ALTER TABLE marks ADD COLUMN IF NOT EXISTS last_updated_by VARCHAR(50);
-ALTER TABLE marks ADD CONSTRAINT IF NOT EXISTS fk_marks_last_updated_by
-    FOREIGN KEY (last_updated_by) REFERENCES accounts(username);
+ALTER TABLE marks ADD CONSTRAINT fk_marks_last_updated_by
+    FOREIGN KEY IF NOT EXISTS (last_updated_by) REFERENCES accounts(username);
