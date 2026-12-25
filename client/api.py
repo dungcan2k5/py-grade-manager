@@ -77,17 +77,30 @@ class ApiClient:
         try:
             data = resp.json()
         except ValueError:
-            return f"Lỗi máy chủ (HTTP {resp.status_code})."
+            snippet = (resp.text or "").strip()[:140]
+            return f"Lỗi máy chủ (HTTP {resp.status_code})" + (f": {snippet}" if snippet else ".")
 
         detail = data.get("detail")
         if isinstance(detail, str) and detail.strip():
             return detail.strip()
         if isinstance(detail, list) and detail:
-            first = detail[0]
-            if isinstance(first, dict):
-                msg = str(first.get("msg", "")).replace("Value error, ", "").strip()
-                if msg:
-                    return msg
+            parts = []
+            for err in detail[:3]:
+                if not isinstance(err, dict):
+                    continue
+                loc = ".".join(str(p) for p in err.get("loc", []))
+                raw_msg = str(err.get("msg", "")).replace("Value error, ", "").strip()
+                if raw_msg.lower() == "field required":
+                    raw_msg = "thiếu trường bắt buộc"
+                parts.append(f"{loc}: {raw_msg}" if loc else raw_msg)
+            if parts:
+                msg = "; ".join(parts)
+                if resp.status_code == 422 and any("query." in p for p in parts):
+                    return (
+                        f"API trên máy chủ không khớp phiên bản ({msg}). "
+                        "Hãy kiểm tra xem backend mới đã chạy trên VPS chưa."
+                    )
+                return f"Dữ liệu không hợp lệ ({msg})."
         return f"Yêu cầu thất bại (HTTP {resp.status_code})."
 
     def _request(self, method: str, path: str, *, json=None, params=None):
