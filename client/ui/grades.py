@@ -8,7 +8,7 @@ from api import ApiError, matches_query, normalize_text
 from reports import export_grades_excel, export_grades_pdf
 from .icons import svg_icon
 from .table import PAGE_SIZE, TablePage
-from .widgets import TITLE, confirm, form, load_ui, make_pill_cell
+from .widgets import TITLE, confirm, form, make_check_cell, make_pill_cell
 
 EXPORT_HEADERS = [
     "Mã SV",
@@ -199,15 +199,13 @@ class GradesPage(TablePage):
         self.all_box.setChecked(bool(self.visible_keys) and self.visible_keys <= self.selected)
 
     def checkbox(self, mark_id: int, row_bg: str):
-        wrapper = load_ui("row_check")
-        wrapper.setAttribute(Qt.WA_StyledBackground, True)
         border_hex = "#FCA5A5" if row_bg.upper() == "#FEE2E2" else "#F1F5F9"
-        wrapper.setStyleSheet(
-            f"QWidget#RowCheck {{ background-color: {row_bg}; border-bottom: 1px solid {border_hex}; }}"
+        return make_check_cell(
+            checked=mark_id in self.selected,
+            on_toggle=partial(self.select_one, mark_id),
+            row_bg=row_bg,
+            border_color=border_hex,
         )
-        wrapper.checkBox.setChecked(mark_id in self.selected)
-        wrapper.checkBox.toggled.connect(partial(self.select_one, mark_id))
-        return wrapper
 
     def select_page(self, checked: bool):
         if checked:

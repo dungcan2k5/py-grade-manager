@@ -1,4 +1,4 @@
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtWidgets import (
     QHeaderView,
@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from .icons import svg_icon
-from .widgets import load_ui
+from .widgets import load_ui, make_actions_cell
 
 PAGE_SIZE = 10
 
@@ -186,28 +186,14 @@ class TablePage:
                 t.setItem(row_idx, col, item)
 
             if show_actions_col:
-                controls = load_ui("row_actions")
-                controls.setAttribute(Qt.WA_StyledBackground, True)
                 border_hex = "#FCA5A5" if bg_hex.upper() == "#FEE2E2" else "#F1F5F9"
-                controls.setStyleSheet(
-                    f"QWidget#RowActions {{ background-color: {bg_hex}; border-bottom: 1px solid {border_hex}; }}"
-                )
-                controls.editButton.setIcon(svg_icon("edit", 14, "#FFFFFF"))
-                controls.editButton.setIconSize(QSize(14, 14))
-                controls.deleteButton.setIcon(svg_icon("delete", 14, "#FFFFFF"))
-                controls.deleteButton.setIconSize(QSize(14, 14))
-
-                if edit_fn:
-                    controls.editButton.clicked.connect(lambda checked=False, k=key: edit_fn(k))
-                else:
-                    controls.editButton.hide()
-
                 allow_del = delete_fn is not None and (can_delete_fn(rec) if can_delete_fn else True)
-                if allow_del:
-                    controls.deleteButton.clicked.connect(lambda checked=False, k=key: delete_fn(k))
-                else:
-                    controls.deleteButton.hide()
-
+                controls = make_actions_cell(
+                    on_edit=(lambda checked=False, k=key: edit_fn(k)) if edit_fn else None,
+                    on_delete=(lambda checked=False, k=key: delete_fn(k)) if allow_del else None,
+                    row_bg=bg_hex,
+                    border_color=border_hex,
+                )
                 t.setCellWidget(row_idx, actions_col, controls)
 
         self._render_pagination(total_pages)

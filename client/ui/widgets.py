@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -6,12 +6,13 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMessageBox,
+    QPushButton,
     QWidget,
 )
 
 from api import ApiError
 from .generated import FORMS
-from .icons import svg_pixmap
+from .icons import svg_icon, svg_pixmap
 
 TITLE = "EMS - Quản Lý Điểm Thi"
 
@@ -58,6 +59,72 @@ def make_pill_cell(
     )
     layout.addWidget(label)
     return container
+
+
+def make_check_cell(checked: bool, on_toggle, row_bg: str = "#FFFFFF", border_color: str = "#F1F5F9") -> QWidget:
+    wrapper = QWidget()
+    wrapper.setObjectName("RowCheck")
+    wrapper.setAttribute(Qt.WA_StyledBackground, True)
+    wrapper.setStyleSheet(
+        f"QWidget#RowCheck {{ background-color: {row_bg}; border-bottom: 1px solid {border_color}; }}"
+    )
+    layout = QHBoxLayout(wrapper)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.setAlignment(Qt.AlignCenter)
+
+    checkbox = QCheckBox()
+    checkbox.setAccessibleName("Chọn dòng")
+    checkbox.setChecked(checked)
+    checkbox.toggled.connect(on_toggle)
+    wrapper.checkBox = checkbox
+    layout.addWidget(checkbox)
+    return wrapper
+
+
+def make_actions_cell(
+    *,
+    on_edit=None,
+    on_delete=None,
+    row_bg: str = "#FFFFFF",
+    border_color: str = "#F1F5F9",
+) -> QWidget:
+    controls = QWidget()
+    controls.setObjectName("RowActions")
+    controls.setAttribute(Qt.WA_StyledBackground, True)
+    controls.setStyleSheet(
+        f"QWidget#RowActions {{ background-color: {row_bg}; border-bottom: 1px solid {border_color}; }}"
+    )
+    layout = QHBoxLayout(controls)
+    layout.setSpacing(6)
+    layout.setContentsMargins(6, 4, 6, 4)
+    layout.setAlignment(Qt.AlignCenter)
+
+    edit_btn = QPushButton()
+    edit_btn.setCursor(Qt.PointingHandCursor)
+    edit_btn.setToolTip("Sửa")
+    edit_btn.setProperty("variant", "icon-edit")
+    edit_btn.setIcon(svg_icon("edit", 14, "#FFFFFF"))
+    edit_btn.setIconSize(QSize(14, 14))
+    if on_edit:
+        edit_btn.clicked.connect(on_edit)
+    else:
+        edit_btn.hide()
+    controls.editButton = edit_btn
+    layout.addWidget(edit_btn)
+
+    delete_btn = QPushButton()
+    delete_btn.setCursor(Qt.PointingHandCursor)
+    delete_btn.setToolTip("Xóa")
+    delete_btn.setProperty("variant", "icon-delete")
+    delete_btn.setIcon(svg_icon("delete", 14, "#FFFFFF"))
+    delete_btn.setIconSize(QSize(14, 14))
+    if on_delete:
+        delete_btn.clicked.connect(on_delete)
+    else:
+        delete_btn.hide()
+    controls.deleteButton = delete_btn
+    layout.addWidget(delete_btn)
+    return controls
 
 
 def form(

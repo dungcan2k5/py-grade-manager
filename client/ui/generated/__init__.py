@@ -6,8 +6,6 @@ from .ui_grades import Ui_GradesForm
 from .ui_help import Ui_HelpDialog
 from .ui_login import Ui_LoginForm
 from .ui_register import Ui_RegisterForm
-from .ui_row_actions import Ui_RowActions
-from .ui_row_check import Ui_RowCheck
 from .ui_statistics import Ui_StatisticsForm
 from .ui_student import Ui_StudentForm
 from .ui_students import Ui_StudentsForm
@@ -37,14 +35,6 @@ class LoginForm(QtWidgets.QDialog, Ui_LoginForm):
 
 
 class RegisterForm(QtWidgets.QDialog, Ui_RegisterForm):
-    pass
-
-
-class RowActions(QtWidgets.QWidget, Ui_RowActions):
-    pass
-
-
-class RowCheck(QtWidgets.QWidget, Ui_RowCheck):
     pass
 
 
@@ -79,8 +69,6 @@ FORMS = {
     "help": HelpDialog,
     "login": LoginForm,
     "register": RegisterForm,
-    "row_actions": RowActions,
-    "row_check": RowCheck,
     "statistics": StatisticsForm,
     "student": StudentForm,
     "students": StudentsForm,
