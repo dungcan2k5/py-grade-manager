@@ -342,7 +342,6 @@ class ApiClient:
         total_students = len(unique_students)
         banned_count = sum(1 for r in marks_rows if r["is_banned"])
         passed_count = sum(1 for r in marks_rows if (not r["is_banned"]) and r["mark"] >= 5.0)
-        failed_count = total_records - passed_count - banned_count
 
         scores = [r["mark"] for r in marks_rows]
         avg_mark = sum(scores) / total_records if total_records else None
@@ -372,7 +371,6 @@ class ApiClient:
             "min_mark": min_mark,
             "passed_count": passed_count,
             "passed_percent": (passed_count / total_records * 100.0) if total_records else 0.0,
-            "failed_count": failed_count,
             "banned_count": banned_count,
             "banned_percent": (banned_count / total_records * 100.0) if total_records else 0.0,
             "bins": bins,

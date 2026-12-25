@@ -255,17 +255,6 @@ QPushButton[variant="success"]:hover {
     border-color: #15803D;
 }
 
-QPushButton[variant="danger"] {
-    background-color: #DC2626;
-    color: #FFFFFF;
-    border: 1px solid #DC2626;
-}
-
-QPushButton[variant="danger"]:hover {
-    background-color: #B91C1C;
-    border-color: #B91C1C;
-}
-
 QPushButton[variant="outline-excel"] {
     background-color: #FFFFFF;
     color: #15803D;
@@ -495,11 +484,5 @@ QLabel#countLabel {
     color: #64748B;
     font-size: 9pt;
     background: transparent;
-}
-
-QStatusBar {
-    background-color: #FFFFFF;
-    color: #475569;
-    border-top: 1px solid #E2E8F0;
 }
 """

@@ -13,7 +13,6 @@ class CatalogPage(TablePage):
 
     def __init__(self, api, kind: str):
         super().__init__(api, kind)
-        self.api = api
         self.kind = kind
         self.is_admin = api.is_admin()
         self._records: list[dict] = []

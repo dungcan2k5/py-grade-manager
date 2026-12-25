@@ -38,7 +38,6 @@ SORT_PRESETS = [
 class GradesPage(TablePage):
     def __init__(self, api, subject_id: int | str = "ALL"):
         super().__init__(api, "grades")
-        self.api = api
         self.is_admin = api.is_admin()
         self.subject_id: int | str = subject_id
         self.selected: set[int] = set()
