@@ -1,5 +1,5 @@
 fastapi[standard]
 pymysql
 cryptography
-dbutils
 pydantic-settings
+bcrypt

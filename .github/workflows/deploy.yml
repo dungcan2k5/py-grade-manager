@@ -1,4 +1,4 @@
-name: Deploy MariaDB to VPS
+name: Deploy Backend & MariaDB to VPS
 
 on:
   push:
@@ -7,12 +7,12 @@ on:
     paths:
       - "docker-compose.yml"
       - ".env.example"
-      - "backend/sql/**"
+      - "backend/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
 
 jobs:
-  deploy-db:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,17 +27,23 @@ jobs:
           printf '%s\n' "$VPS_KEY" | tr -d '\r' > ~/.ssh/id_vps
           chmod 600 ~/.ssh/id_vps
 
-      - name: Upload DB configuration to VPS
+      - name: Upload backend and compose config to VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           SSH_OPTS="-i ~/.ssh/id_vps -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
-          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" "mkdir -p ~/py-grade-manager/backend/sql"
-          scp $SSH_OPTS docker-compose.yml .env.example "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/"
-          scp $SSH_OPTS backend/sql/init.sql "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/backend/sql/"
+          tar \
+            --exclude='.venv' \
+            --exclude='__pycache__' \
+            --exclude='*.pyc' \
+            --exclude='*.local.sql' \
+            --exclude='.env' \
+            -czf - docker-compose.yml .env.example backend \
+          | ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
+            "mkdir -p ~/py-grade-manager && rm -rf ~/py-grade-manager/backend && tar -xzf - -C ~/py-grade-manager"
 
-      - name: Start MariaDB and apply init.sql on VPS
+      - name: Deploy MariaDB and FastAPI backend on VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -76,18 +82,16 @@ jobs:
 
             $DOCKER_CMD compose up -d db
 
-            CONTAINER_ID=$($DOCKER_CMD compose ps -q db)
+            DB_CONTAINER_ID=$($DOCKER_CMD compose ps -q db)
             STATUS="starting"
             for i in $(seq 1 30); do
-              STATUS=$($DOCKER_CMD inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "starting")
+              STATUS=$($DOCKER_CMD inspect --format='{{.State.Health.Status}}' "$DB_CONTAINER_ID" 2>/dev/null || echo "starting")
               echo "MariaDB health status ($i/30): $STATUS"
               if [ "$STATUS" = "healthy" ]; then
                 break
               fi
               sleep 2
             done
-
-            $DOCKER_CMD compose ps db
 
             if [ "$STATUS" != "healthy" ]; then
               echo "MariaDB did not become healthy in time. Recent logs:" >&2
@@ -102,7 +106,26 @@ jobs:
             $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" \
               -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;"
 
-            echo "Verifying tables..."
-            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" "${DB_NAME}" \
-              -e "SHOW TABLES;"
+            echo "Building and starting FastAPI backend..."
+            $DOCKER_CMD compose up -d --build backend
+
+            BACKEND_OK=0
+            for i in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:8000/openapi.json >/dev/null 2>&1; then
+                BACKEND_OK=1
+                break
+              fi
+              echo "Waiting for FastAPI backend ($i/20)..."
+              sleep 2
+            done
+
+            $DOCKER_CMD compose ps
+
+            if [ "$BACKEND_OK" -ne 1 ]; then
+              echo "FastAPI backend did not respond on 127.0.0.1:8000. Recent logs:" >&2
+              $DOCKER_CMD compose logs --tail=50 backend >&2
+              exit 1
+            fi
+
+            echo "FastAPI backend is up on http://127.0.0.1:8000 (ready for Cloudflare Tunnel)."
           EOF

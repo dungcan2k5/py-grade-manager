@@ -53,11 +53,10 @@ docker compose up -d --build
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   ├── main.py
-│   ├── core/
-│   │   ├── config.py         # Đọc biến từ .env
-│   │   └── database.py       # Connection pool MariaDB (pymysql + DBUtils)
+│   ├── database.py           # Đọc .env và cung cấp get_db() (pymysql)
 │   ├── routers/
-│   │   └── auth.py
+│   │   ├── auth.py
+│   │   └── marks.py
 │   └── sql/
 │       └── init.sql          # Script SQL khởi tạo bảng
 └── client/                   # --- DESKTOP (PySide6) ---

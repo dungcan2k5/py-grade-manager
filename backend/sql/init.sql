@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS subjects (
 CREATE TABLE IF NOT EXISTS accounts (
     username VARCHAR(50) PRIMARY KEY,
     password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(255) NOT NULL,
     role VARCHAR(20) DEFAULT 'Giảng viên'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -39,7 +40,8 @@ CREATE TABLE IF NOT EXISTS marks (
     CONSTRAINT fk_marks_last_updated_by FOREIGN KEY (last_updated_by) REFERENCES accounts(username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Đảm bảo đồng bộ nếu bảng marks đã được tạo trước khi thêm cột last_updated_by
+-- Đảm bảo đồng bộ nếu bảng đã được tạo từ trước
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS full_name VARCHAR(255) NOT NULL DEFAULT '';
 ALTER TABLE marks ADD COLUMN IF NOT EXISTS last_updated_by VARCHAR(50);
 ALTER TABLE marks ADD CONSTRAINT fk_marks_last_updated_by
     FOREIGN KEY IF NOT EXISTS (last_updated_by) REFERENCES accounts(username);
