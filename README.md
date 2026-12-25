@@ -1,8 +1,15 @@
 # Quản lý điểm thi
 
-Giao diện desktop PySide6. Chạy trong PowerShell từ thư mục dự án.
+Dự án gồm 2 phần tách biệt ở thư mục gốc:
+- `client/` — Ứng dụng desktop PySide6
+- `backend/` — API FastAPI + MariaDB (SQL thuần với `pymysql`)
+
+## Chạy Client (PySide6)
+
+Chạy trong PowerShell từ thư mục `client/`:
 
 ```powershell
+cd client
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe main.py
@@ -14,31 +21,73 @@ python -m venv .venv
 - Điểm từ 0 đến 10, tối đa hai chữ số thập phân. Dùng dấu phẩy hoặc dấu chấm.
 - Dấu * báo có thay đổi điểm chưa lưu. Lưu thay đổi hoặc khóa bảng điểm sẽ lưu điểm của tất cả các ca trong phiên. Đăng xuất bỏ thay đổi điểm chưa lưu. Danh mục và tài khoản được cập nhật ngay.
 - Xuất PDF hoặc Excel áp dụng cho các dòng được chọn trên nhiều trang. Nếu chưa chọn dòng nào, ứng dụng xuất toàn bộ kết quả lọc. Thống kê tính theo ca, lấy mốc đạt 5 điểm.
-- Dữ liệu nằm trong bộ nhớ, trở về mẫu ban đầu khi đóng ứng dụng. Chưa kết nối FastAPI và cơ sở dữ liệu.
+- Dữ liệu hiện tại nằm trong bộ nhớ, trở về mẫu ban đầu khi đóng ứng dụng (đang tích hợp dần với FastAPI và MariaDB trong `backend/`).
 
-![Giao diện quản lý điểm thi](preview.png)
+![Giao diện quản lý điểm thi](client/preview.png)
+
+## Chạy Backend (FastAPI + MariaDB)
+
+1. Tạo file `.env` ở thư mục gốc từ [.env.example](.env.example).
+2. Khởi chạy MariaDB bằng Docker và chạy FastAPI local:
+
+```powershell
+docker compose up -d db
+cd backend
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\fastapi dev main.py
+```
+
+Hoặc chạy trọn bộ cả MariaDB + Backend khi deploy:
+
+```powershell
+docker compose up -d --build
+```
 
 ## Cấu trúc mã nguồn
 
-- `main.py` khởi tạo ứng dụng và truyền dữ liệu mẫu vào cửa sổ chính.
-- `ui/window.py` quản lý menu, chuyển trang và đăng xuất.
-- `ui/auth.py` hiển thị biểu mẫu đăng nhập và đăng ký.
-- `ui/grades.py` xử lý bảng điểm, thống kê và lựa chọn dữ liệu để xuất.
-- `ui/catalog.py` quản lý ca thi, sinh viên, môn thi và danh sách tài khoản.
-- `ui/table.py` chứa lớp TablePage dùng chung cho tìm kiếm, bảng và phân trang.
-- `ui/widgets.py` chứa nút, nhãn, hộp xác nhận và biểu mẫu dùng chung.
-- `data.py` giữ dữ liệu trong bộ nhớ và kiểm tra đầu vào.
-- `reports.py` ghi tệp PDF và Excel.
+```text
+.
+├── .env.example              # Mẫu biến môi trường (MariaDB, APP_ENV...)
+├── docker-compose.yml        # Chạy chung MariaDB + FastAPI backend
+├── backend/                  # --- SERVER (FastAPI + MariaDB SQL thuần) ---
+│   ├── Dockerfile
+│   ├── requirements.txt
+│   ├── main.py
+│   ├── core/
+│   │   ├── config.py         # Đọc biến từ .env
+│   │   └── database.py       # Connection pool MariaDB (pymysql + DBUtils)
+│   ├── routers/
+│   │   └── auth.py
+│   └── sql/
+│       └── init.sql          # Script SQL khởi tạo bảng
+└── client/                   # --- DESKTOP (PySide6) ---
+    ├── main.py               # Khởi tạo ứng dụng và truyền dữ liệu mẫu vào cửa sổ chính
+    ├── build_ui.py           # Biên dịch file .ui sang ui/generated/
+    ├── data.py               # Giữ dữ liệu trong bộ nhớ và kiểm tra đầu vào
+    ├── reports.py            # Ghi tệp PDF và Excel
+    ├── requirements.txt
+    ├── preview.png
+    └── ui/
+        ├── window.py         # Quản lý menu, chuyển trang và đăng xuất
+        ├── auth.py           # Hiển thị biểu mẫu đăng nhập và đăng ký
+        ├── grades.py         # Xử lý bảng điểm, thống kê và xuất báo cáo
+        ├── catalog.py        # Quản lý ca thi, sinh viên, môn thi và tài khoản
+        ├── table.py          # Lớp TablePage dùng chung cho tìm kiếm, bảng và phân trang
+        ├── widgets.py        # Nút, nhãn, hộp xác nhận và biểu mẫu dùng chung
+        ├── forms/            # File .ui gốc thiết kế bằng Qt Designer
+        └── generated/        # File .py biên dịch tự động bởi build_ui.py
+```
 
 ## Chỉnh giao diện bằng Qt Designer
 
-Từ thư mục dự án, mở trang điểm bằng lệnh sau.
+Từ thư mục `client/`, mở trang điểm bằng lệnh sau:
 
 ```powershell
+cd client
 pyside6-designer ui/forms/grades.ui
 ```
 
-Ứng dụng chạy từ các module Python trong `ui/generated/`. Sau khi sửa và lưu file `.ui`, chạy hai lệnh sau từ thư mục dự án.
+Ứng dụng chạy từ các module Python trong `client/ui/generated/`. Sau khi sửa và lưu file `.ui`, chạy hai lệnh sau từ thư mục `client/`:
 
 ```powershell
 .\.venv\Scripts\python.exe build_ui.py
@@ -63,7 +112,7 @@ Bạn có thể đổi bố cục, kích thước và nhãn. Giữ nguyên `obje
 
 ### Xử lý sự kiện
 
-Bố cục nằm trong `ui/forms/*.ui`. Các file Python trong `ui/` đọc giao diện bằng `load_ui()` rồi nối tín hiệu bằng `.connect()`.
+Bố cục nằm trong `client/ui/forms/*.ui`. Các file Python trong `client/ui/` đọc giao diện bằng `load_ui()` rồi nối tín hiệu bằng `.connect()`.
 
 - `window.py` xử lý menu, hướng dẫn và đăng xuất.
 - `auth.py` và `widgets.py` xử lý đăng nhập, đăng ký và gửi biểu mẫu.

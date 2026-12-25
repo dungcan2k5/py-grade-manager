@@ -1,0 +1,86 @@
+name: Deploy MariaDB to VPS
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - "docker-compose.yml"
+      - ".env.example"
+      - "backend/sql/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-db:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        env:
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_KEY" | tr -d '\r' > ~/.ssh/id_vps
+          chmod 600 ~/.ssh/id_vps
+
+      - name: Upload DB configuration to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/id_vps -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" "mkdir -p ~/py-grade-manager/backend/sql"
+          scp $SSH_OPTS docker-compose.yml .env.example "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/"
+          scp $SSH_OPTS backend/sql/init.sql "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/backend/sql/"
+
+      - name: Start MariaDB container on VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          SSH_OPTS="-i ~/.ssh/id_vps -o StrictHostKeyChecking=accept-new -o BatchMode=yes"
+          ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" << 'EOF'
+            set -euo pipefail
+            cd ~/py-grade-manager
+
+            if [ ! -f .env ]; then
+              cp .env.example .env
+              echo "Created .env from .env.example on VPS."
+            else
+              echo "Keeping existing .env on VPS."
+            fi
+
+            if docker info >/dev/null 2>&1; then
+              DOCKER_CMD="docker"
+            elif sudo -n docker info >/dev/null 2>&1; then
+              DOCKER_CMD="sudo docker"
+            else
+              echo "Error: Docker is not installed or user lacks docker permission." >&2
+              exit 1
+            fi
+
+            $DOCKER_CMD compose up -d db
+
+            CONTAINER_ID=$($DOCKER_CMD compose ps -q db)
+            STATUS="starting"
+            for i in $(seq 1 30); do
+              STATUS=$($DOCKER_CMD inspect --format='{{.State.Health.Status}}' "$CONTAINER_ID" 2>/dev/null || echo "starting")
+              echo "MariaDB health status ($i/30): $STATUS"
+              if [ "$STATUS" = "healthy" ]; then
+                break
+              fi
+              sleep 2
+            done
+
+            $DOCKER_CMD compose ps db
+
+            if [ "$STATUS" != "healthy" ]; then
+              echo "MariaDB did not become healthy in time. Recent logs:" >&2
+              $DOCKER_CMD compose logs --tail=50 db >&2
+              exit 1
+            fi
+          EOF
