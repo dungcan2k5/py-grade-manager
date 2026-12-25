@@ -13,67 +13,87 @@ router = APIRouter(
 
 class MarkCreate(BaseModel):
     student_id: str = Field(..., min_length=1, max_length=8)
-    full_name: str = Field(..., min_length=1, max_length=255)
     subject_id: int
     mark: float = Field(..., ge=0.0, le=10.0)
     status: Literal["Cấm thi", ""] = ""
+    full_name: str | None = Field(default=None, min_length=1, max_length=255)
+    last_updated_by: str | None = Field(default=None, max_length=50)
 
-    @field_validator("student_id", "full_name")
+    @field_validator("student_id")
     @classmethod
-    def strip_required(cls, value: str) -> str:
-        cleaned = value.strip()
+    def clean_student_id(cls, value: str) -> str:
+        cleaned = value.strip().upper()
         if not cleaned:
-            raise ValueError("Không được để trống")
+            raise ValueError("Mã sinh viên không được để trống")
         return cleaned
+
+    @field_validator("full_name", "last_updated_by")
+    @classmethod
+    def clean_optional(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
 
 
 class MarkUpdate(BaseModel):
     mark: float = Field(..., ge=0.0, le=10.0)
     status: Literal["Cấm thi", ""] = ""
     full_name: str | None = Field(default=None, min_length=1, max_length=255)
+    last_updated_by: str | None = Field(default=None, max_length=50)
 
-    @field_validator("full_name")
+    @field_validator("full_name", "last_updated_by")
     @classmethod
-    def strip_optional(cls, value: str | None) -> str | None:
+    def clean_optional(cls, value: str | None) -> str | None:
         if value is None:
             return None
         cleaned = value.strip()
-        if not cleaned:
-            raise ValueError("Không được để trống")
-        return cleaned
+        return cleaned or None
+
+
+_SELECT_MARK_SQL = """
+    SELECT
+        m.id,
+        m.student_id,
+        st.full_name,
+        m.subject_id,
+        su.subject_name,
+        m.mark,
+        m.status,
+        COALESCE(m.last_updated_by, '') AS last_updated_by
+    FROM marks m
+    JOIN students st ON st.student_id = m.student_id
+    JOIN subjects su ON su.subject_id = m.subject_id
+"""
 
 
 def _format_row(row: dict) -> dict:
+    row["id"] = int(row["id"])
+    row["subject_id"] = int(row["subject_id"])
     row["mark"] = float(row["mark"])
+    row["status"] = row.get("status") or ""
+    row["last_updated_by"] = row.get("last_updated_by") or ""
     return row
 
 
 @router.get("")
 def list_marks(
-    q: str | None = Query(default=None, description="Tìm theo mã SV hoặc họ tên"),
+    q: str | None = Query(
+        default=None, description="Tìm theo mã SV, họ tên, mã môn hoặc tên môn"
+    ),
     subject_id: int | None = Query(default=None, description="Lọc theo mã môn học"),
     conn=Depends(get_db),
 ):
-    sql = """
-        SELECT
-            m.id,
-            m.student_id,
-            st.full_name,
-            m.subject_id,
-            su.subject_name,
-            m.mark,
-            m.status
-        FROM marks m
-        JOIN students st ON st.student_id = m.student_id
-        JOIN subjects su ON su.subject_id = m.subject_id
-        WHERE 1 = 1
-    """
+    sql = _SELECT_MARK_SQL + " WHERE 1 = 1"
     params: list = []
 
     if q and q.strip():
         keyword = f"%{q.strip()}%"
-        sql += " AND (m.student_id LIKE %s OR st.full_name LIKE %s)"
-        params.extend([keyword, keyword])
+        sql += (
+            " AND (m.student_id LIKE %s OR st.full_name LIKE %s"
+            " OR CAST(m.subject_id AS CHAR) LIKE %s OR su.subject_name LIKE %s)"
+        )
+        params.extend([keyword, keyword, keyword, keyword])
 
     if subject_id is not None:
         sql += " AND m.subject_id = %s"
@@ -90,6 +110,7 @@ def list_marks(
 
 @router.post("", status_code=201)
 def create_mark(payload: MarkCreate, conn=Depends(get_db)):
+    mark_val = round(payload.mark, 1)
     with conn.cursor() as cursor:
         cursor.execute(
             "SELECT subject_id FROM subjects WHERE subject_id = %s",
@@ -103,38 +124,43 @@ def create_mark(payload: MarkCreate, conn=Depends(get_db)):
             (payload.student_id,),
         )
         if not cursor.fetchone():
-            cursor.execute(
-                "INSERT INTO students (student_id, full_name) VALUES (%s, %s)",
-                (payload.student_id, payload.full_name),
+            if payload.full_name:
+                cursor.execute(
+                    "INSERT INTO students (student_id, full_name) VALUES (%s, %s)",
+                    (payload.student_id, payload.full_name),
+                )
+            else:
+                raise HTTPException(
+                    status_code=404, detail="Không tìm thấy sinh viên trong hệ thống"
+                )
+
+        cursor.execute(
+            "SELECT id FROM marks WHERE student_id = %s AND subject_id = %s",
+            (payload.student_id, payload.subject_id),
+        )
+        if cursor.fetchone():
+            raise HTTPException(
+                status_code=409,
+                detail="Sinh viên đã có điểm cho môn học này",
             )
 
         cursor.execute(
             """
-            INSERT INTO marks (student_id, subject_id, mark, status)
-            VALUES (%s, %s, %s, %s)
+            INSERT INTO marks (student_id, subject_id, mark, status, last_updated_by)
+            VALUES (%s, %s, %s, %s, %s)
             """,
-            (payload.student_id, payload.subject_id, payload.mark, payload.status),
+            (
+                payload.student_id,
+                payload.subject_id,
+                mark_val,
+                payload.status,
+                payload.last_updated_by,
+            ),
         )
         mark_id = cursor.lastrowid
         conn.commit()
 
-        cursor.execute(
-            """
-            SELECT
-                m.id,
-                m.student_id,
-                st.full_name,
-                m.subject_id,
-                su.subject_name,
-                m.mark,
-                m.status
-            FROM marks m
-            JOIN students st ON st.student_id = m.student_id
-            JOIN subjects su ON su.subject_id = m.subject_id
-            WHERE m.id = %s
-            """,
-            (mark_id,),
-        )
+        cursor.execute(_SELECT_MARK_SQL + " WHERE m.id = %s", (mark_id,))
         created = cursor.fetchone()
 
     return _format_row(created)
@@ -142,6 +168,7 @@ def create_mark(payload: MarkCreate, conn=Depends(get_db)):
 
 @router.put("/{mark_id}")
 def update_mark(mark_id: int, payload: MarkUpdate, conn=Depends(get_db)):
+    mark_val = round(payload.mark, 1)
     with conn.cursor() as cursor:
         cursor.execute(
             "SELECT id, student_id FROM marks WHERE id = %s",
@@ -152,8 +179,12 @@ def update_mark(mark_id: int, payload: MarkUpdate, conn=Depends(get_db)):
             raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi điểm")
 
         cursor.execute(
-            "UPDATE marks SET mark = %s, status = %s WHERE id = %s",
-            (payload.mark, payload.status, mark_id),
+            """
+            UPDATE marks
+            SET mark = %s, status = %s, last_updated_by = COALESCE(%s, last_updated_by)
+            WHERE id = %s
+            """,
+            (mark_val, payload.status, payload.last_updated_by, mark_id),
         )
 
         if payload.full_name is not None:
@@ -164,23 +195,7 @@ def update_mark(mark_id: int, payload: MarkUpdate, conn=Depends(get_db)):
 
         conn.commit()
 
-        cursor.execute(
-            """
-            SELECT
-                m.id,
-                m.student_id,
-                st.full_name,
-                m.subject_id,
-                su.subject_name,
-                m.mark,
-                m.status
-            FROM marks m
-            JOIN students st ON st.student_id = m.student_id
-            JOIN subjects su ON su.subject_id = m.subject_id
-            WHERE m.id = %s
-            """,
-            (mark_id,),
-        )
+        cursor.execute(_SELECT_MARK_SQL + " WHERE m.id = %s", (mark_id,))
         updated = cursor.fetchone()
 
     return _format_row(updated)

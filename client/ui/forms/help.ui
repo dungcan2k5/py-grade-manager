@@ -2,24 +2,55 @@
 <ui version="4.0">
   <class>HelpDialog</class>
   <widget class="QDialog" name="HelpDialog">
-    <property name="windowTitle"><string>Hướng dẫn</string></property>
+    <property name="geometry">
+      <rect>
+        <x>0</x>
+        <y>0</y>
+        <width>540</width>
+        <height>330</height>
+      </rect>
+    </property>
+    <property name="windowTitle"><string>Hướng dẫn sử dụng EMS</string></property>
     <layout class="QVBoxLayout" name="helpLayout">
+      <property name="spacing"><number>14</number></property>
+      <property name="leftMargin"><number>24</number></property>
+      <property name="topMargin"><number>20</number></property>
+      <property name="rightMargin"><number>24</number></property>
+      <property name="bottomMargin"><number>20</number></property>
+      <item>
+        <widget class="QLabel" name="heading">
+          <property name="text"><string>Hướng dẫn sử dụng hệ thống EMS</string></property>
+        </widget>
+      </item>
       <item>
         <widget class="QLabel" name="instructions">
+          <property name="wordWrap"><bool>true</bool></property>
           <property name="text">
-            <string>Thêm môn, ca thi và sinh viên trước khi nhập điểm.
-Chọn ca, nhập hoặc sửa điểm rồi bấm Lưu thay đổi.
-Khóa bảng điểm áp dụng cho toàn bộ ca thi.
-Xuất các dòng đã chọn hoặc toàn bộ kết quả đang lọc.
-
-Bản thử nghiệm chỉ lưu trong bộ nhớ. Đóng ứng dụng sẽ đặt lại dữ liệu.</string>
+            <string>• Kết nối trực tiếp: Mọi thao tác thêm, sửa, xóa đều đồng bộ ngay với cơ sở dữ liệu MariaDB thông qua FastAPI backend (cấu hình API_BASE_URL trong tệp .env).
+• Quản lý &amp; Nhập điểm: Hỗ trợ thêm, sửa điểm thi, đánh dấu Cấm thi (tự động bôi đỏ cả dòng). Tìm kiếm trực tiếp theo Mã SV, Họ tên, Mã môn hoặc Tên môn học ngay trên cùng tab.
+• Phân quyền:
+  - Admin: Toàn quyền CRUD điểm thi (gồm Xóa), quản lý Sinh viên, Môn học và Tài khoản.
+  - Giảng viên: Đăng ký trực tiếp tại màn hình đăng nhập; được phép Thêm/Sửa điểm thi, tìm kiếm, xem danh sách SV/Môn học và xem/xuất báo cáo.
+• Sắp xếp: Nhấn trực tiếp vào tiêu đề từng cột để sắp xếp tăng dần / giảm dần trên toàn bộ dữ liệu.
+• Thống kê &amp; Báo cáo: Xem tổng số sinh viên, tỷ lệ đạt, số SV cấm thi và biểu đồ cột phân phối điểm theo từng môn; xuất PDF và Excel (.xlsx).</string>
           </property>
         </widget>
       </item>
       <item>
-        <widget class="QPushButton" name="closeButton">
-          <property name="text"><string>Đóng</string></property>
-        </widget>
+        <layout class="QHBoxLayout" name="footerRow">
+          <item>
+            <spacer name="sp">
+              <property name="orientation"><enum>Qt::Horizontal</enum></property>
+              <property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property>
+            </spacer>
+          </item>
+          <item>
+            <widget class="QPushButton" name="closeButton">
+              <property name="text"><string>Đóng</string></property>
+              <property name="variant" stdset="0"><string>primary</string></property>
+            </widget>
+          </item>
+        </layout>
       </item>
     </layout>
   </widget>

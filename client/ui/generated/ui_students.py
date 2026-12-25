@@ -15,48 +15,73 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QPushButton, QSizePolicy,
-    QSpacerItem, QTableWidget, QTableWidgetItem, QVBoxLayout,
-    QWidget)
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFrame, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QPushButton,
+    QSizePolicy, QSpacerItem, QTableWidget, QTableWidgetItem,
+    QVBoxLayout, QWidget)
 
 class Ui_StudentsForm(object):
     def setupUi(self, StudentsForm):
         if not StudentsForm.objectName():
             StudentsForm.setObjectName(u"StudentsForm")
-        StudentsForm.resize(1120, 670)
-        self.mainLayout = QVBoxLayout(StudentsForm)
-        self.mainLayout.setObjectName(u"mainLayout")
-        self.heading = QLabel(StudentsForm)
-        self.heading.setObjectName(u"heading")
-        font = QFont()
-        font.setPointSize(12)
-        font.setBold(True)
-        self.heading.setFont(font)
+        StudentsForm.resize(1040, 640)
+        self.outerLayout = QVBoxLayout(StudentsForm)
+        self.outerLayout.setObjectName(u"outerLayout")
+        self.outerLayout.setContentsMargins(0, 0, 0, 0)
+        self.cardFrame = QFrame(StudentsForm)
+        self.cardFrame.setObjectName(u"cardFrame")
+        self.cardLayout = QVBoxLayout(self.cardFrame)
+        self.cardLayout.setSpacing(12)
+        self.cardLayout.setObjectName(u"cardLayout")
+        self.cardLayout.setContentsMargins(18, 16, 18, 14)
+        self.noticeBanner = QLabel(self.cardFrame)
+        self.noticeBanner.setObjectName(u"noticeBanner")
+        self.noticeBanner.setVisible(False)
 
-        self.mainLayout.addWidget(self.heading)
+        self.cardLayout.addWidget(self.noticeBanner)
 
-        self.filters = QHBoxLayout()
-        self.filters.setObjectName(u"filters")
-        self.searchLabel = QLabel(StudentsForm)
+        self.toolbarLayout = QHBoxLayout()
+        self.toolbarLayout.setSpacing(12)
+        self.toolbarLayout.setObjectName(u"toolbarLayout")
+        self.searchGroup = QVBoxLayout()
+        self.searchGroup.setSpacing(4)
+        self.searchGroup.setObjectName(u"searchGroup")
+        self.searchLabel = QLabel(self.cardFrame)
         self.searchLabel.setObjectName(u"searchLabel")
 
-        self.filters.addWidget(self.searchLabel)
+        self.searchGroup.addWidget(self.searchLabel)
 
-        self.search = QLineEdit(StudentsForm)
+        self.search = QLineEdit(self.cardFrame)
         self.search.setObjectName(u"search")
+        self.search.setClearButtonEnabled(True)
 
-        self.filters.addWidget(self.search)
+        self.searchGroup.addWidget(self.search)
 
-        self.addButton = QPushButton(StudentsForm)
+
+        self.toolbarLayout.addLayout(self.searchGroup)
+
+        self.addGroup = QVBoxLayout()
+        self.addGroup.setSpacing(4)
+        self.addGroup.setObjectName(u"addGroup")
+        self.addSpacerLabel = QLabel(self.cardFrame)
+        self.addSpacerLabel.setObjectName(u"addSpacerLabel")
+
+        self.addGroup.addWidget(self.addSpacerLabel)
+
+        self.addButton = QPushButton(self.cardFrame)
         self.addButton.setObjectName(u"addButton")
+        self.addButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self.filters.addWidget(self.addButton)
+        self.addGroup.addWidget(self.addButton)
 
 
-        self.mainLayout.addLayout(self.filters)
+        self.toolbarLayout.addLayout(self.addGroup)
 
-        self.recordsTable = QTableWidget(StudentsForm)
+        self.toolbarLayout.setStretch(0, 1)
+
+        self.cardLayout.addLayout(self.toolbarLayout)
+
+        self.recordsTable = QTableWidget(self.cardFrame)
         if (self.recordsTable.columnCount() < 5):
             self.recordsTable.setColumnCount(5)
         __qtablewidgetitem = QTableWidgetItem()
@@ -71,45 +96,44 @@ class Ui_StudentsForm(object):
         self.recordsTable.setHorizontalHeaderItem(4, __qtablewidgetitem4)
         self.recordsTable.setObjectName(u"recordsTable")
         self.recordsTable.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.recordsTable.setSelectionMode(QAbstractItemView.NoSelection)
         self.recordsTable.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.recordsTable.setAlternatingRowColors(True)
+        self.recordsTable.setAlternatingRowColors(False)
+        self.recordsTable.setShowGrid(False)
         self.recordsTable.verticalHeader().setVisible(False)
-        self.recordsTable.verticalHeader().setDefaultSectionSize(42)
+        self.recordsTable.verticalHeader().setDefaultSectionSize(40)
 
-        self.mainLayout.addWidget(self.recordsTable)
+        self.cardLayout.addWidget(self.recordsTable)
 
-        self.pagination = QHBoxLayout()
-        self.pagination.setObjectName(u"pagination")
-        self.leftSpace = QSpacerItem(15, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.paginationRow = QHBoxLayout()
+        self.paginationRow.setObjectName(u"paginationRow")
+        self.leftSpace = QSpacerItem(40, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.pagination.addItem(self.leftSpace)
+        self.paginationRow.addItem(self.leftSpace)
 
-        self.previousButton = QPushButton(StudentsForm)
-        self.previousButton.setObjectName(u"previousButton")
+        self.paginationContainer = QWidget(self.cardFrame)
+        self.paginationContainer.setObjectName(u"paginationContainer")
+        self.paginationLayout = QHBoxLayout(self.paginationContainer)
+        self.paginationLayout.setSpacing(4)
+        self.paginationLayout.setObjectName(u"paginationLayout")
+        self.paginationLayout.setContentsMargins(0, 0, 0, 0)
 
-        self.pagination.addWidget(self.previousButton)
+        self.paginationRow.addWidget(self.paginationContainer)
 
-        self.pageLabel = QLabel(StudentsForm)
-        self.pageLabel.setObjectName(u"pageLabel")
+        self.rightSpace = QSpacerItem(40, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.pagination.addWidget(self.pageLabel)
+        self.paginationRow.addItem(self.rightSpace)
 
-        self.nextButton = QPushButton(StudentsForm)
-        self.nextButton.setObjectName(u"nextButton")
-
-        self.pagination.addWidget(self.nextButton)
-
-        self.rightSpace = QSpacerItem(15, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.pagination.addItem(self.rightSpace)
-
-        self.countLabel = QLabel(StudentsForm)
+        self.countLabel = QLabel(self.cardFrame)
         self.countLabel.setObjectName(u"countLabel")
 
-        self.pagination.addWidget(self.countLabel)
+        self.paginationRow.addWidget(self.countLabel)
 
 
-        self.mainLayout.addLayout(self.pagination)
+        self.cardLayout.addLayout(self.paginationRow)
+
+
+        self.outerLayout.addWidget(self.cardFrame)
 
 
         self.retranslateUi(StudentsForm)
@@ -119,10 +143,14 @@ class Ui_StudentsForm(object):
 
     def retranslateUi(self, StudentsForm):
         StudentsForm.setWindowTitle(QCoreApplication.translate("StudentsForm", u"Danh s\u00e1ch Sinh vi\u00ean", None))
-        self.heading.setText(QCoreApplication.translate("StudentsForm", u"Danh s\u00e1ch Sinh vi\u00ean", None))
-        self.searchLabel.setText(QCoreApplication.translate("StudentsForm", u"T\u00ecm ki\u1ebfm", None))
-        self.search.setPlaceholderText(QCoreApplication.translate("StudentsForm", u"Nh\u1eadp t\u1eeb kh\u00f3a", None))
-        self.addButton.setText(QCoreApplication.translate("StudentsForm", u"Th\u00eam m\u1edbi", None))
+        self.noticeBanner.setText(QCoreApplication.translate("StudentsForm", u"Ch\u1ebf \u0111\u1ed9 ch\u1ec9 xem: Ch\u1ec9 t\u00e0i kho\u1ea3n Admin m\u1edbi c\u00f3 quy\u1ec1n th\u00eam, s\u1eeda, x\u00f3a sinh vi\u00ean.", None))
+        self.searchLabel.setText(QCoreApplication.translate("StudentsForm", u"T\u00ecm ki\u1ebfm sinh vi\u00ean:", None))
+        self.searchLabel.setProperty(u"class", QCoreApplication.translate("StudentsForm", u"fieldLabel", None))
+        self.search.setPlaceholderText(QCoreApplication.translate("StudentsForm", u"T\u00ecm theo M\u00e3 SV ho\u1eb7c H\u1ecd v\u00e0 t\u00ean...", None))
+        self.addSpacerLabel.setText("")
+        self.addSpacerLabel.setProperty(u"class", QCoreApplication.translate("StudentsForm", u"fieldLabel", None))
+        self.addButton.setText(QCoreApplication.translate("StudentsForm", u"Th\u00eam sinh vi\u00ean", None))
+        self.addButton.setProperty(u"variant", QCoreApplication.translate("StudentsForm", u"primary", None))
         ___qtablewidgetitem = self.recordsTable.horizontalHeaderItem(0)
         ___qtablewidgetitem.setText(QCoreApplication.translate("StudentsForm", u"STT", None))
         ___qtablewidgetitem1 = self.recordsTable.horizontalHeaderItem(1)
@@ -130,12 +158,9 @@ class Ui_StudentsForm(object):
         ___qtablewidgetitem2 = self.recordsTable.horizontalHeaderItem(2)
         ___qtablewidgetitem2.setText(QCoreApplication.translate("StudentsForm", u"H\u1ecd v\u00e0 t\u00ean", None))
         ___qtablewidgetitem3 = self.recordsTable.horizontalHeaderItem(3)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("StudentsForm", u"L\u1edbp", None))
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("StudentsForm", u"S\u1ed1 m\u00f4n c\u00f3 \u0111i\u1ec3m", None))
         ___qtablewidgetitem4 = self.recordsTable.horizontalHeaderItem(4)
         ___qtablewidgetitem4.setText(QCoreApplication.translate("StudentsForm", u"Thao t\u00e1c", None))
-        self.previousButton.setText(QCoreApplication.translate("StudentsForm", u"Trang tr\u01b0\u1edbc", None))
-        self.pageLabel.setText(QCoreApplication.translate("StudentsForm", u"Trang 1/1", None))
-        self.nextButton.setText(QCoreApplication.translate("StudentsForm", u"Trang sau", None))
         self.countLabel.setText(QCoreApplication.translate("StudentsForm", u"Kh\u00f4ng c\u00f3 d\u1eef li\u1ec7u", None))
     # retranslateUi
 

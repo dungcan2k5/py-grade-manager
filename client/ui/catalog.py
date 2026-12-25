@@ -1,71 +1,209 @@
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QMessageBox
 
+from api import ROLE_ADMIN, ApiError, matches_query, normalize_text
 from .auth import register
+from .icons import svg_icon
 from .table import TablePage
-from .widgets import TITLE, confirm, form
+from .widgets import TITLE, confirm, form, make_pill_cell
 
 
 class CatalogPage(TablePage):
-    def __init__(self, db, index):
-        catalog = {
-            1: ("sessions", db.sessions, "session"),
-            2: ("students", db.students, "student"),
-            3: ("subjects", db.subjects, "subject"),
-            5: ("accounts", db.users, "register"),
-        }
-        name, records, dialog = catalog[index]
-        super().__init__(db, name)
-        self.records = records
-        self.dialog = dialog
-        self.accounts = records is db.users
-        action = self.create_account if self.accounts else self.edit_item
-        self.ui.addButton.clicked.connect(lambda: action())
-        self.refresh()
+    """Trang quản lý Sinh viên, Môn học và Tài khoản (chỉ Admin mới được tạo/sửa/xóa)."""
 
-    def create_account(self):
-        if register(self.ui, self.db):
-            self.refresh()
+    def __init__(self, api, kind: str):
+        super().__init__(api, kind)
+        self.api = api
+        self.kind = kind
+        self.is_admin = api.is_admin()
+        self._records: list[dict] = []
 
-    def refresh(self):
-        rows = []
-        query = self.search.text().strip().casefold()
-        for key, values in self.records.items():
-            row = [key, values[0]] if self.accounts else [key, *values]
-            if self.records is self.db.sessions:
-                row[1] = self.db.subject(row[1])
-            if query in " ".join(row).casefold():
-                rows.append(row)
-        self.show_rows(rows, None if self.accounts else self.edit_item)
+        if kind == "students":
+            self.sortable_columns = {
+                1: lambda r: r["student_id"].casefold(),
+                2: lambda r: (normalize_text(r["full_name"]), r["student_id"].casefold()),
+                3: lambda r: (r["mark_count"], r["student_id"].casefold()),
+            }
+        elif kind == "subjects":
+            self.sortable_columns = {
+                1: lambda r: r["subject_id"],
+                2: lambda r: (normalize_text(r["subject_name"]), r["subject_id"]),
+                3: lambda r: (r["mark_count"], r["subject_id"]),
+            }
+        else:
+            self.sortable_columns = {
+                1: lambda r: r["username"].casefold(),
+                2: lambda r: (normalize_text(r["full_name"]), r["username"].casefold()),
+                3: lambda r: (0 if r["role"].strip().lower() == ROLE_ADMIN else 1, r["username"].casefold()),
+            }
 
-    def edit_item(self,key=None):
-        table = self.records
-        values = [None, *table[key]] if key else [""] * (self.table.columnCount() - 2)
-        if table is self.db.sessions:
-            codes = list(self.db.subjects)
-            if not codes:
-                QMessageBox.information(self.ui,TITLE,"Hãy thêm môn thi trước.")
-                return
-            codes.sort(key=lambda code:code!=values[1])
-            values[1] = {code:self.db.subject(code) for code in codes}
-        def submit(*args):
-            code = key or args[0].upper()
-            if table is self.db.sessions and self.db.has_changes() and key:
-                raise ValueError("Hãy lưu các thay đổi điểm trước khi sửa ca thi.")
-            self.db.save_item(table,key,code,list(args if key else args[1:]))
-        title = "Cập nhật " + key if key else None
-        if form(self.ui, self.dialog, values, submit, title=title):
-            self.search.clear()
-            self.refresh()
+        self.ui.addButton.setIcon(svg_icon("plus", 15, "#FFFFFF"))
+        self.ui.addButton.setIconSize(QSize(15, 15))
+        if self.is_admin:
+            self.ui.noticeBanner.hide()
+            self.ui.addButton.show()
+            if kind == "accounts":
+                self.ui.addButton.clicked.connect(self.create_account)
+            else:
+                self.ui.addButton.clicked.connect(lambda: self.edit_item(None))
+        else:
+            self.ui.noticeBanner.show()
+            self.ui.addButton.hide()
+            if hasattr(self.ui, "addSpacerLabel"):
+                self.ui.addSpacerLabel.hide()
 
-    def remove(self, key):
-        if not confirm(self.ui, f"Xóa bản ghi của {key}?"):
-            return
+        self.set_sort(1, Qt.AscendingOrder, refresh=False)
+        self.reload_data()
+
+    def reload_data(self):
         try:
-            if self.db.has_changes():
-                raise ValueError("Hãy lưu các thay đổi điểm trước khi xóa dữ liệu danh mục.")
-            self.db.check_reference(self.records, key, True)
-        except ValueError as exc:
+            if self.kind == "students":
+                self._records = self.api.list_students()
+            elif self.kind == "subjects":
+                self._records = self.api.list_subjects()
+            else:
+                self._records = self.api.list_accounts()
+        except ApiError as exc:
             QMessageBox.warning(self.ui, TITLE, str(exc))
             return
-        del self.records[key]
         self.refresh()
+
+    def _filtered_records(self) -> list[dict]:
+        query = self.search.text().strip()
+        if not query:
+            return self.apply_sort(self._records)
+
+        result = []
+        for r in self._records:
+            if self.kind == "students":
+                if matches_query(query, r["student_id"], r["full_name"]):
+                    result.append(r)
+            elif self.kind == "subjects":
+                if matches_query(query, str(r["subject_id"]), r["subject_name"]):
+                    result.append(r)
+            else:
+                if matches_query(query, r["username"], r["full_name"], r["role"]):
+                    result.append(r)
+        return self.apply_sort(result)
+
+    def refresh(self):
+        records = self._filtered_records()
+
+        if self.kind == "students":
+            self.show_rows(
+                records,
+                cells_fn=lambda r: [r["student_id"], r["full_name"], r["mark_count"]],
+                key_fn=lambda r: r["student_id"],
+                edit_fn=self.edit_item if self.is_admin else None,
+                delete_fn=self.remove if self.is_admin else None,
+                center_cols={0, 1, 3},
+                stretch_cols={2},
+                show_actions_col=self.is_admin,
+            )
+        elif self.kind == "subjects":
+            self.show_rows(
+                records,
+                cells_fn=lambda r: [r["subject_id"], r["subject_name"], r["mark_count"]],
+                key_fn=lambda r: r["subject_id"],
+                edit_fn=self.edit_item if self.is_admin else None,
+                delete_fn=self.remove if self.is_admin else None,
+                center_cols={0, 1, 3},
+                stretch_cols={2},
+                show_actions_col=self.is_admin,
+            )
+        else:
+            def custom_role_cell(rec, col, _val, row_bg):
+                if col == 3:
+                    is_adm = rec["role"].strip().lower() == ROLE_ADMIN
+                    return make_pill_cell(
+                        "Admin" if is_adm else "Giảng viên",
+                        "#2563EB" if is_adm else "#475569",
+                        "#FFFFFF",
+                        row_bg=row_bg,
+                    )
+                return None
+
+            self.show_rows(
+                records,
+                cells_fn=lambda r: [r["username"], r["full_name"], r["role"]],
+                key_fn=lambda r: r["username"],
+                edit_fn=None,
+                delete_fn=self.remove if self.is_admin else None,
+                can_delete_fn=lambda r: r["username"] != self.api.username,
+                custom_cell_fn=custom_role_cell,
+                center_cols={0, 1, 3},
+                stretch_cols={2},
+                show_actions_col=self.is_admin,
+            )
+
+    def create_account(self):
+        if not self.is_admin:
+            QMessageBox.warning(self.ui, TITLE, "Chỉ Admin mới có quyền tạo tài khoản trong quản trị.")
+            return
+        if register(self.ui, self.api, allow_role_select=True):
+            self.reload_data()
+
+    def edit_item(self, key=None):
+        if not self.is_admin:
+            QMessageBox.warning(self.ui, TITLE, "Chỉ tài khoản Admin mới có quyền thêm hoặc sửa dữ liệu này.")
+            return
+
+        if self.kind == "students":
+            existing = next((r for r in self._records if r["student_id"] == key), None)
+            values = [None, existing["full_name"]] if existing else ["", ""]
+            title = f"Cập nhật sinh viên {key}" if existing else "Thêm sinh viên mới"
+
+            def submit(*args):
+                if existing:
+                    self.api.update_student(key, args[0])
+                else:
+                    self.api.create_student(args[0], args[1])
+
+            if form(self.ui, "student", values, submit, title=title):
+                self.search.clear()
+                self.reload_data()
+
+        elif self.kind == "subjects":
+            existing = next((r for r in self._records if r["subject_id"] == key), None)
+            values = [existing["subject_name"]] if existing else [""]
+            title = f"Cập nhật môn học #{key}" if existing else "Thêm môn học mới"
+            hint = (
+                f"Đang chỉnh sửa môn học có mã #{key}"
+                if existing
+                else "Mã môn học sẽ được cơ sở dữ liệu tự động cấp phát."
+            )
+
+            def submit(subject_name):
+                if existing:
+                    self.api.update_subject(int(key), subject_name)
+                else:
+                    self.api.create_subject(subject_name)
+
+            if form(self.ui, "subject", values, submit, title=title, hint=hint):
+                self.search.clear()
+                self.reload_data()
+
+    def remove(self, key):
+        if not self.is_admin:
+            QMessageBox.warning(self.ui, TITLE, "Chỉ tài khoản Admin mới có quyền xóa dữ liệu này.")
+            return
+
+        label_map = {
+            "students": f"sinh viên {key}",
+            "subjects": f"môn học #{key}",
+            "accounts": f"tài khoản {key}",
+        }
+        if not confirm(self.ui, f"Xác nhận xóa {label_map[self.kind]}?"):
+            return
+
+        try:
+            if self.kind == "students":
+                self.api.delete_student(str(key))
+            elif self.kind == "subjects":
+                self.api.delete_subject(int(key))
+            else:
+                self.api.delete_account(str(key))
+        except ApiError as exc:
+            QMessageBox.warning(self.ui, TITLE, str(exc))
+            return
+        self.reload_data()

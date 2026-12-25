@@ -6,143 +6,126 @@
       <rect>
         <x>0</x>
         <y>0</y>
-        <width>1120</width>
-        <height>670</height>
+        <width>1040</width>
+        <height>640</height>
       </rect>
     </property>
     <property name="windowTitle">
       <string>Quản lý Tài khoản</string>
     </property>
-    <layout class="QVBoxLayout" name="mainLayout">
+    <layout class="QVBoxLayout" name="outerLayout">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
       <item>
-        <widget class="QLabel" name="heading">
-          <property name="text">
-            <string>Quản lý Tài khoản</string>
-          </property>
-          <property name="font">
-            <font>
-              <pointsize>12</pointsize>
-              <bold>true</bold>
-            </font>
-          </property>
+        <widget class="QFrame" name="cardFrame">
+          <layout class="QVBoxLayout" name="cardLayout">
+            <property name="spacing"><number>12</number></property>
+            <property name="leftMargin"><number>18</number></property>
+            <property name="topMargin"><number>16</number></property>
+            <property name="rightMargin"><number>18</number></property>
+            <property name="bottomMargin"><number>14</number></property>
+            <item>
+              <widget class="QLabel" name="noticeBanner">
+                <property name="text">
+                  <string>Chế độ chỉ xem: Chỉ tài khoản Admin mới có quyền tạo hoặc xóa tài khoản trong quản trị.</string>
+                </property>
+                <property name="visible">
+                  <bool>false</bool>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <layout class="QHBoxLayout" name="toolbarLayout" stretch="1,0">
+                <property name="spacing"><number>12</number></property>
+                <item>
+                  <layout class="QVBoxLayout" name="searchGroup">
+                    <property name="spacing"><number>4</number></property>
+                    <item>
+                      <widget class="QLabel" name="searchLabel">
+                        <property name="text"><string>Tìm kiếm tài khoản:</string></property>
+                        <property name="class" stdset="0"><string>fieldLabel</string></property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QLineEdit" name="search">
+                        <property name="placeholderText"><string>Tìm theo Tên đăng nhập, Họ tên hoặc Vai trò...</string></property>
+                        <property name="clearButtonEnabled"><bool>true</bool></property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+                <item>
+                  <layout class="QVBoxLayout" name="addGroup">
+                    <property name="spacing"><number>4</number></property>
+                    <item>
+                      <widget class="QLabel" name="addSpacerLabel">
+                        <property name="text"><string> </string></property>
+                        <property name="class" stdset="0"><string>fieldLabel</string></property>
+                      </widget>
+                    </item>
+                    <item>
+                      <widget class="QPushButton" name="addButton">
+                        <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+                        <property name="text"><string>Tạo tài khoản</string></property>
+                        <property name="variant" stdset="0"><string>primary</string></property>
+                      </widget>
+                    </item>
+                  </layout>
+                </item>
+              </layout>
+            </item>
+            <item>
+              <widget class="QTableWidget" name="recordsTable">
+                <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+                <property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property>
+                <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+                <property name="alternatingRowColors"><bool>false</bool></property>
+                <property name="showGrid"><bool>false</bool></property>
+                <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+                <attribute name="verticalHeaderDefaultSectionSize"><number>40</number></attribute>
+                <column><property name="text"><string>STT</string></property></column>
+                <column><property name="text"><string>Tên đăng nhập</string></property></column>
+                <column><property name="text"><string>Họ và tên</string></property></column>
+                <column><property name="text"><string>Vai trò</string></property></column>
+                <column><property name="text"><string>Thao tác</string></property></column>
+              </widget>
+            </item>
+            <item>
+              <layout class="QHBoxLayout" name="paginationRow">
+                <item>
+                  <spacer name="leftSpace">
+                    <property name="orientation"><enum>Qt::Horizontal</enum></property>
+                    <property name="sizeHint" stdset="0"><size><width>40</width><height>15</height></size></property>
+                  </spacer>
+                </item>
+                <item>
+                  <widget class="QWidget" name="paginationContainer">
+                    <layout class="QHBoxLayout" name="paginationLayout">
+                      <property name="spacing"><number>4</number></property>
+                      <property name="leftMargin"><number>0</number></property>
+                      <property name="topMargin"><number>0</number></property>
+                      <property name="rightMargin"><number>0</number></property>
+                      <property name="bottomMargin"><number>0</number></property>
+                    </layout>
+                  </widget>
+                </item>
+                <item>
+                  <spacer name="rightSpace">
+                    <property name="orientation"><enum>Qt::Horizontal</enum></property>
+                    <property name="sizeHint" stdset="0"><size><width>40</width><height>15</height></size></property>
+                  </spacer>
+                </item>
+                <item>
+                  <widget class="QLabel" name="countLabel">
+                    <property name="text"><string>Không có dữ liệu</string></property>
+                  </widget>
+                </item>
+              </layout>
+            </item>
+          </layout>
         </widget>
-      </item>
-      <item>
-        <layout class="QHBoxLayout" name="filters">
-          <item>
-            <widget class="QLabel" name="searchLabel">
-              <property name="text">
-                <string>Tìm kiếm</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QLineEdit" name="search">
-              <property name="placeholderText">
-                <string>Nhập từ khóa</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QPushButton" name="addButton">
-              <property name="text">
-                <string>Tạo tài khoản</string>
-              </property>
-            </widget>
-          </item>
-        </layout>
-      </item>
-      <item>
-        <widget class="QTableWidget" name="recordsTable">
-          <property name="editTriggers">
-            <set>QAbstractItemView::NoEditTriggers</set>
-          </property>
-          <property name="selectionBehavior">
-            <enum>QAbstractItemView::SelectRows</enum>
-          </property>
-          <property name="alternatingRowColors">
-            <bool>true</bool>
-          </property>
-          <attribute name="verticalHeaderVisible">
-            <bool>false</bool>
-          </attribute>
-          <attribute name="verticalHeaderDefaultSectionSize">
-            <number>42</number>
-          </attribute>
-          <column>
-            <property name="text">
-              <string>STT</string>
-            </property>
-          </column>
-          <column>
-            <property name="text">
-              <string>Tên đăng nhập</string>
-            </property>
-          </column>
-          <column>
-            <property name="text">
-              <string>Họ và tên</string>
-            </property>
-          </column>
-        </widget>
-      </item>
-      <item>
-        <layout class="QHBoxLayout" name="pagination">
-          <item>
-            <spacer name="leftSpace">
-              <property name="orientation">
-                <enum>Qt::Horizontal</enum>
-              </property>
-              <property name="sizeHint">
-                <size>
-                  <width>15</width>
-                  <height>15</height>
-                </size>
-              </property>
-            </spacer>
-          </item>
-          <item>
-            <widget class="QPushButton" name="previousButton">
-              <property name="text">
-                <string>Trang trước</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QLabel" name="pageLabel">
-              <property name="text">
-                <string>Trang 1/1</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QPushButton" name="nextButton">
-              <property name="text">
-                <string>Trang sau</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <spacer name="rightSpace">
-              <property name="orientation">
-                <enum>Qt::Horizontal</enum>
-              </property>
-              <property name="sizeHint">
-                <size>
-                  <width>15</width>
-                  <height>15</height>
-                </size>
-              </property>
-            </spacer>
-          </item>
-          <item>
-            <widget class="QLabel" name="countLabel">
-              <property name="text">
-                <string>Không có dữ liệu</string>
-              </property>
-            </widget>
-          </item>
-        </layout>
       </item>
     </layout>
   </widget>

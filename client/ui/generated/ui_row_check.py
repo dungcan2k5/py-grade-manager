@@ -15,12 +15,21 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QFont, QFontDatabase, QGradient, QIcon,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
-from PySide6.QtWidgets import (QApplication, QCheckBox, QSizePolicy, QWidget)
+from PySide6.QtWidgets import (QApplication, QCheckBox, QHBoxLayout, QSizePolicy,
+    QWidget)
 
 class Ui_RowCheck(object):
     def setupUi(self, RowCheck):
         if not RowCheck.objectName():
             RowCheck.setObjectName(u"RowCheck")
+        self.checkLayout = QHBoxLayout(RowCheck)
+        self.checkLayout.setObjectName(u"checkLayout")
+        self.checkLayout.setContentsMargins(0, 0, 0, 0)
+        self.checkBox = QCheckBox(RowCheck)
+        self.checkBox.setObjectName(u"checkBox")
+
+        self.checkLayout.addWidget(self.checkBox, 0, Qt.AlignHCenter|Qt.AlignVCenter)
+
 
         self.retranslateUi(RowCheck)
 
@@ -29,8 +38,8 @@ class Ui_RowCheck(object):
 
     def retranslateUi(self, RowCheck):
 #if QT_CONFIG(accessibility)
-        RowCheck.setAccessibleName(QCoreApplication.translate("RowCheck", u"Ch\u1ecdn d\u00f2ng", None))
+        self.checkBox.setAccessibleName(QCoreApplication.translate("RowCheck", u"Ch\u1ecdn d\u00f2ng", None))
 #endif // QT_CONFIG(accessibility)
-        RowCheck.setStyleSheet(QCoreApplication.translate("RowCheck", u"margin-left: 9px;", None))
+        pass
     # retranslateUi
 

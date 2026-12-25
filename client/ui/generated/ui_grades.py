@@ -16,107 +16,145 @@ from PySide6.QtGui import (QBrush, QColor, QConicalGradient, QCursor,
     QImage, QKeySequence, QLinearGradient, QPainter,
     QPalette, QPixmap, QRadialGradient, QTransform)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComboBox,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QPushButton, QSizePolicy, QSpacerItem, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget)
+    QFrame, QHBoxLayout, QHeaderView, QLabel,
+    QLineEdit, QPushButton, QSizePolicy, QSpacerItem,
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
 
 class Ui_GradesForm(object):
     def setupUi(self, GradesForm):
         if not GradesForm.objectName():
             GradesForm.setObjectName(u"GradesForm")
-        GradesForm.resize(1120, 670)
-        self.mainLayout = QVBoxLayout(GradesForm)
-        self.mainLayout.setObjectName(u"mainLayout")
-        self.heading = QLabel(GradesForm)
-        self.heading.setObjectName(u"heading")
-        font = QFont()
-        font.setPointSize(12)
-        font.setBold(True)
-        self.heading.setFont(font)
-
-        self.mainLayout.addWidget(self.heading)
-
-        self.filters = QHBoxLayout()
-        self.filters.setObjectName(u"filters")
-        self.searchLabel = QLabel(GradesForm)
+        GradesForm.resize(1040, 640)
+        self.outerLayout = QVBoxLayout(GradesForm)
+        self.outerLayout.setSpacing(0)
+        self.outerLayout.setObjectName(u"outerLayout")
+        self.outerLayout.setContentsMargins(0, 0, 0, 0)
+        self.cardFrame = QFrame(GradesForm)
+        self.cardFrame.setObjectName(u"cardFrame")
+        self.cardLayout = QVBoxLayout(self.cardFrame)
+        self.cardLayout.setSpacing(12)
+        self.cardLayout.setObjectName(u"cardLayout")
+        self.cardLayout.setContentsMargins(18, 16, 18, 14)
+        self.toolbarLayout = QHBoxLayout()
+        self.toolbarLayout.setSpacing(12)
+        self.toolbarLayout.setObjectName(u"toolbarLayout")
+        self.searchGroup = QVBoxLayout()
+        self.searchGroup.setSpacing(4)
+        self.searchGroup.setObjectName(u"searchGroup")
+        self.searchLabel = QLabel(self.cardFrame)
         self.searchLabel.setObjectName(u"searchLabel")
 
-        self.filters.addWidget(self.searchLabel)
+        self.searchGroup.addWidget(self.searchLabel)
 
-        self.search = QLineEdit(GradesForm)
+        self.search = QLineEdit(self.cardFrame)
         self.search.setObjectName(u"search")
+        self.search.setMinimumSize(QSize(240, 0))
+        self.search.setClearButtonEnabled(True)
 
-        self.filters.addWidget(self.search)
+        self.searchGroup.addWidget(self.search)
 
-        self.sessionLabel = QLabel(GradesForm)
-        self.sessionLabel.setObjectName(u"sessionLabel")
 
-        self.filters.addWidget(self.sessionLabel)
+        self.toolbarLayout.addLayout(self.searchGroup)
 
-        self.sessionCombo = QComboBox(GradesForm)
-        self.sessionCombo.setObjectName(u"sessionCombo")
+        self.subjectGroup = QVBoxLayout()
+        self.subjectGroup.setSpacing(4)
+        self.subjectGroup.setObjectName(u"subjectGroup")
+        self.subjectLabel = QLabel(self.cardFrame)
+        self.subjectLabel.setObjectName(u"subjectLabel")
 
-        self.filters.addWidget(self.sessionCombo)
+        self.subjectGroup.addWidget(self.subjectLabel)
 
-        self.sortLabel = QLabel(GradesForm)
+        self.subjectCombo = QComboBox(self.cardFrame)
+        self.subjectCombo.setObjectName(u"subjectCombo")
+
+        self.subjectGroup.addWidget(self.subjectCombo)
+
+
+        self.toolbarLayout.addLayout(self.subjectGroup)
+
+        self.sortGroup = QVBoxLayout()
+        self.sortGroup.setSpacing(4)
+        self.sortGroup.setObjectName(u"sortGroup")
+        self.sortLabel = QLabel(self.cardFrame)
         self.sortLabel.setObjectName(u"sortLabel")
 
-        self.filters.addWidget(self.sortLabel)
+        self.sortGroup.addWidget(self.sortLabel)
 
-        self.sortCombo = QComboBox(GradesForm)
-        self.sortCombo.addItem("")
-        self.sortCombo.addItem("")
-        self.sortCombo.addItem("")
-        self.sortCombo.addItem("")
+        self.sortCombo = QComboBox(self.cardFrame)
         self.sortCombo.setObjectName(u"sortCombo")
 
-        self.filters.addWidget(self.sortCombo)
+        self.sortGroup.addWidget(self.sortCombo)
 
-        self.filters.setStretch(1, 1)
-        self.filters.setStretch(3, 2)
 
-        self.mainLayout.addLayout(self.filters)
+        self.toolbarLayout.addLayout(self.sortGroup)
 
-        self.actions = QHBoxLayout()
-        self.actions.setObjectName(u"actions")
-        self.addButton = QPushButton(GradesForm)
+        self.actionsGroup = QVBoxLayout()
+        self.actionsGroup.setSpacing(4)
+        self.actionsGroup.setObjectName(u"actionsGroup")
+        self.actionsSpacerLabel = QLabel(self.cardFrame)
+        self.actionsSpacerLabel.setObjectName(u"actionsSpacerLabel")
+
+        self.actionsGroup.addWidget(self.actionsSpacerLabel)
+
+        self.actionButtons = QHBoxLayout()
+        self.actionButtons.setSpacing(8)
+        self.actionButtons.setObjectName(u"actionButtons")
+        self.addButton = QPushButton(self.cardFrame)
         self.addButton.setObjectName(u"addButton")
+        self.addButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self.actions.addWidget(self.addButton)
+        self.actionButtons.addWidget(self.addButton)
 
-        self.saveButton = QPushButton(GradesForm)
-        self.saveButton.setObjectName(u"saveButton")
+        self.refreshButton = QPushButton(self.cardFrame)
+        self.refreshButton.setObjectName(u"refreshButton")
+        self.refreshButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self.actions.addWidget(self.saveButton)
+        self.actionButtons.addWidget(self.refreshButton)
 
-        self.lockButton = QPushButton(GradesForm)
-        self.lockButton.setObjectName(u"lockButton")
+        self.pdfButton = QPushButton(self.cardFrame)
+        self.pdfButton.setObjectName(u"pdfButton")
+        self.pdfButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
 
-        self.actions.addWidget(self.lockButton)
+        self.actionButtons.addWidget(self.pdfButton)
 
-        self.selectAll = QCheckBox(GradesForm)
+        self.excelButton = QPushButton(self.cardFrame)
+        self.excelButton.setObjectName(u"excelButton")
+        self.excelButton.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+        self.actionButtons.addWidget(self.excelButton)
+
+
+        self.actionsGroup.addLayout(self.actionButtons)
+
+
+        self.toolbarLayout.addLayout(self.actionsGroup)
+
+        self.toolbarLayout.setStretch(0, 4)
+        self.toolbarLayout.setStretch(1, 3)
+        self.toolbarLayout.setStretch(2, 2)
+
+        self.cardLayout.addLayout(self.toolbarLayout)
+
+        self.subToolbar = QHBoxLayout()
+        self.subToolbar.setObjectName(u"subToolbar")
+        self.selectAll = QCheckBox(self.cardFrame)
         self.selectAll.setObjectName(u"selectAll")
 
-        self.actions.addWidget(self.selectAll)
+        self.subToolbar.addWidget(self.selectAll)
 
-        self.actionSpace = QSpacerItem(15, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.subSpacer = QSpacerItem(20, 10, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.actions.addItem(self.actionSpace)
+        self.subToolbar.addItem(self.subSpacer)
 
-        self.pdfButton = QPushButton(GradesForm)
-        self.pdfButton.setObjectName(u"pdfButton")
+        self.hintLabel = QLabel(self.cardFrame)
+        self.hintLabel.setObjectName(u"hintLabel")
 
-        self.actions.addWidget(self.pdfButton)
-
-        self.excelButton = QPushButton(GradesForm)
-        self.excelButton.setObjectName(u"excelButton")
-
-        self.actions.addWidget(self.excelButton)
+        self.subToolbar.addWidget(self.hintLabel)
 
 
-        self.mainLayout.addLayout(self.actions)
+        self.cardLayout.addLayout(self.subToolbar)
 
-        self.recordsTable = QTableWidget(GradesForm)
+        self.recordsTable = QTableWidget(self.cardFrame)
         if (self.recordsTable.columnCount() < 10):
             self.recordsTable.setColumnCount(10)
         __qtablewidgetitem = QTableWidgetItem()
@@ -141,45 +179,44 @@ class Ui_GradesForm(object):
         self.recordsTable.setHorizontalHeaderItem(9, __qtablewidgetitem9)
         self.recordsTable.setObjectName(u"recordsTable")
         self.recordsTable.setEditTriggers(QAbstractItemView.NoEditTriggers)
+        self.recordsTable.setSelectionMode(QAbstractItemView.NoSelection)
         self.recordsTable.setSelectionBehavior(QAbstractItemView.SelectRows)
-        self.recordsTable.setAlternatingRowColors(True)
+        self.recordsTable.setAlternatingRowColors(False)
+        self.recordsTable.setShowGrid(False)
         self.recordsTable.verticalHeader().setVisible(False)
-        self.recordsTable.verticalHeader().setDefaultSectionSize(42)
+        self.recordsTable.verticalHeader().setDefaultSectionSize(40)
 
-        self.mainLayout.addWidget(self.recordsTable)
+        self.cardLayout.addWidget(self.recordsTable)
 
-        self.pagination = QHBoxLayout()
-        self.pagination.setObjectName(u"pagination")
-        self.leftSpace = QSpacerItem(15, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
+        self.paginationRow = QHBoxLayout()
+        self.paginationRow.setObjectName(u"paginationRow")
+        self.leftSpace = QSpacerItem(40, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.pagination.addItem(self.leftSpace)
+        self.paginationRow.addItem(self.leftSpace)
 
-        self.previousButton = QPushButton(GradesForm)
-        self.previousButton.setObjectName(u"previousButton")
+        self.paginationContainer = QWidget(self.cardFrame)
+        self.paginationContainer.setObjectName(u"paginationContainer")
+        self.paginationLayout = QHBoxLayout(self.paginationContainer)
+        self.paginationLayout.setSpacing(4)
+        self.paginationLayout.setObjectName(u"paginationLayout")
+        self.paginationLayout.setContentsMargins(0, 0, 0, 0)
 
-        self.pagination.addWidget(self.previousButton)
+        self.paginationRow.addWidget(self.paginationContainer)
 
-        self.pageLabel = QLabel(GradesForm)
-        self.pageLabel.setObjectName(u"pageLabel")
+        self.rightSpace = QSpacerItem(40, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
 
-        self.pagination.addWidget(self.pageLabel)
+        self.paginationRow.addItem(self.rightSpace)
 
-        self.nextButton = QPushButton(GradesForm)
-        self.nextButton.setObjectName(u"nextButton")
-
-        self.pagination.addWidget(self.nextButton)
-
-        self.rightSpace = QSpacerItem(15, 15, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
-
-        self.pagination.addItem(self.rightSpace)
-
-        self.countLabel = QLabel(GradesForm)
+        self.countLabel = QLabel(self.cardFrame)
         self.countLabel.setObjectName(u"countLabel")
 
-        self.pagination.addWidget(self.countLabel)
+        self.paginationRow.addWidget(self.countLabel)
 
 
-        self.mainLayout.addLayout(self.pagination)
+        self.cardLayout.addLayout(self.paginationRow)
+
+
+        self.outerLayout.addWidget(self.cardFrame)
 
 
         self.retranslateUi(GradesForm)
@@ -189,22 +226,25 @@ class Ui_GradesForm(object):
 
     def retranslateUi(self, GradesForm):
         GradesForm.setWindowTitle(QCoreApplication.translate("GradesForm", u"Qu\u1ea3n l\u00fd & Nh\u1eadp \u0111i\u1ec3m", None))
-        self.heading.setText(QCoreApplication.translate("GradesForm", u"Qu\u1ea3n l\u00fd & Nh\u1eadp \u0111i\u1ec3m", None))
-        self.searchLabel.setText(QCoreApplication.translate("GradesForm", u"T\u00ecm ki\u1ebfm", None))
-        self.search.setPlaceholderText(QCoreApplication.translate("GradesForm", u"M\u00e3 SV ho\u1eb7c h\u1ecd t\u00ean", None))
-        self.sessionLabel.setText(QCoreApplication.translate("GradesForm", u"Ca thi", None))
-        self.sortLabel.setText(QCoreApplication.translate("GradesForm", u"S\u1eafp x\u1ebfp", None))
-        self.sortCombo.setItemText(0, QCoreApplication.translate("GradesForm", u"M\u00e3 SV", None))
-        self.sortCombo.setItemText(1, QCoreApplication.translate("GradesForm", u"\u0110i\u1ec3m gi\u1ea3m d\u1ea7n", None))
-        self.sortCombo.setItemText(2, QCoreApplication.translate("GradesForm", u"\u0110i\u1ec3m t\u0103ng d\u1ea7n", None))
-        self.sortCombo.setItemText(3, QCoreApplication.translate("GradesForm", u"H\u1ecd v\u00e0 t\u00ean", None))
-
+        self.searchLabel.setText(QCoreApplication.translate("GradesForm", u"T\u00ecm ki\u1ebfm:", None))
+        self.searchLabel.setProperty(u"class", QCoreApplication.translate("GradesForm", u"fieldLabel", None))
+        self.search.setPlaceholderText(QCoreApplication.translate("GradesForm", u"T\u00ecm theo M\u00e3 SV, H\u1ecd t\u00ean, M\u00e3 m\u00f4n ho\u1eb7c T\u00ean m\u00f4n...", None))
+        self.subjectLabel.setText(QCoreApplication.translate("GradesForm", u"M\u00f4n h\u1ecdc:", None))
+        self.subjectLabel.setProperty(u"class", QCoreApplication.translate("GradesForm", u"fieldLabel", None))
+        self.sortLabel.setText(QCoreApplication.translate("GradesForm", u"S\u1eafp x\u1ebfp nhanh:", None))
+        self.sortLabel.setProperty(u"class", QCoreApplication.translate("GradesForm", u"fieldLabel", None))
+        self.actionsSpacerLabel.setText("")
+        self.actionsSpacerLabel.setProperty(u"class", QCoreApplication.translate("GradesForm", u"fieldLabel", None))
         self.addButton.setText(QCoreApplication.translate("GradesForm", u"Nh\u1eadp \u0111i\u1ec3m", None))
-        self.saveButton.setText(QCoreApplication.translate("GradesForm", u"L\u01b0u thay \u0111\u1ed5i", None))
-        self.lockButton.setText(QCoreApplication.translate("GradesForm", u"Kh\u00f3a b\u1ea3ng \u0111i\u1ec3m", None))
-        self.selectAll.setText(QCoreApplication.translate("GradesForm", u"Ch\u1ecdn c\u1ea3 trang", None))
+        self.addButton.setProperty(u"variant", QCoreApplication.translate("GradesForm", u"primary", None))
+        self.refreshButton.setText(QCoreApplication.translate("GradesForm", u"L\u00e0m m\u1edbi", None))
+        self.refreshButton.setProperty(u"variant", QCoreApplication.translate("GradesForm", u"success", None))
         self.pdfButton.setText(QCoreApplication.translate("GradesForm", u"Xu\u1ea5t PDF", None))
+        self.pdfButton.setProperty(u"variant", QCoreApplication.translate("GradesForm", u"outline-pdf", None))
         self.excelButton.setText(QCoreApplication.translate("GradesForm", u"Xu\u1ea5t Excel", None))
+        self.excelButton.setProperty(u"variant", QCoreApplication.translate("GradesForm", u"outline-excel", None))
+        self.selectAll.setText(QCoreApplication.translate("GradesForm", u"Ch\u1ecdn t\u1ea5t c\u1ea3 trang n\u00e0y", None))
+        self.hintLabel.setText(QCoreApplication.translate("GradesForm", u"Nh\u1ea5n ti\u00eau \u0111\u1ec1 c\u1ed9t \u0111\u1ec3 s\u1eafp x\u1ebfp t\u0103ng/gi\u1ea3m d\u1ea7n  \u2022  D\u00f2ng m\u00e0u \u0111\u1ecf: Sinh vi\u00ean b\u1ecb c\u1ea5m thi", None))
         ___qtablewidgetitem = self.recordsTable.horizontalHeaderItem(1)
         ___qtablewidgetitem.setText(QCoreApplication.translate("GradesForm", u"STT", None))
         ___qtablewidgetitem1 = self.recordsTable.horizontalHeaderItem(2)
@@ -212,9 +252,9 @@ class Ui_GradesForm(object):
         ___qtablewidgetitem2 = self.recordsTable.horizontalHeaderItem(3)
         ___qtablewidgetitem2.setText(QCoreApplication.translate("GradesForm", u"H\u1ecd v\u00e0 t\u00ean", None))
         ___qtablewidgetitem3 = self.recordsTable.horizontalHeaderItem(4)
-        ___qtablewidgetitem3.setText(QCoreApplication.translate("GradesForm", u"M\u00f4n thi", None))
+        ___qtablewidgetitem3.setText(QCoreApplication.translate("GradesForm", u"M\u00e3 m\u00f4n", None))
         ___qtablewidgetitem4 = self.recordsTable.horizontalHeaderItem(5)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("GradesForm", u"Ca thi (Ph\u00f2ng - Ng\u00e0y - Gi\u1edd)", None))
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("GradesForm", u"T\u00ean m\u00f4n h\u1ecdc", None))
         ___qtablewidgetitem5 = self.recordsTable.horizontalHeaderItem(6)
         ___qtablewidgetitem5.setText(QCoreApplication.translate("GradesForm", u"\u0110i\u1ec3m thi", None))
         ___qtablewidgetitem6 = self.recordsTable.horizontalHeaderItem(7)
@@ -223,9 +263,6 @@ class Ui_GradesForm(object):
         ___qtablewidgetitem7.setText(QCoreApplication.translate("GradesForm", u"Tr\u1ea1ng th\u00e1i", None))
         ___qtablewidgetitem8 = self.recordsTable.horizontalHeaderItem(9)
         ___qtablewidgetitem8.setText(QCoreApplication.translate("GradesForm", u"Thao t\u00e1c", None))
-        self.previousButton.setText(QCoreApplication.translate("GradesForm", u"Trang tr\u01b0\u1edbc", None))
-        self.pageLabel.setText(QCoreApplication.translate("GradesForm", u"Trang 1/1", None))
-        self.nextButton.setText(QCoreApplication.translate("GradesForm", u"Trang sau", None))
         self.countLabel.setText(QCoreApplication.translate("GradesForm", u"Kh\u00f4ng c\u00f3 d\u1eef li\u1ec7u", None))
     # retranslateUi
 

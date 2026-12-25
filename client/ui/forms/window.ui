@@ -6,110 +6,398 @@
       <rect>
         <x>0</x>
         <y>0</y>
-        <width>1120</width>
-        <height>670</height>
+        <width>1280</width>
+        <height>760</height>
       </rect>
     </property>
     <property name="windowTitle">
-      <string>Quản lý điểm thi</string>
+      <string>EMS - Quản Lý Điểm Thi</string>
     </property>
     <layout class="QHBoxLayout" name="mainLayout">
+      <property name="spacing">
+        <number>0</number>
+      </property>
+      <property name="leftMargin">
+        <number>0</number>
+      </property>
+      <property name="topMargin">
+        <number>0</number>
+      </property>
+      <property name="rightMargin">
+        <number>0</number>
+      </property>
+      <property name="bottomMargin">
+        <number>0</number>
+      </property>
       <item>
-        <layout class="QVBoxLayout" name="sidebar">
-          <item>
-            <widget class="QLabel" name="brand">
-              <property name="text">
-                <string>Quản lý điểm thi</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QListWidget" name="menu">
-              <property name="minimumSize">
-                <size>
-                  <width>200</width>
-                  <height>0</height>
-                </size>
-              </property>
-              <property name="maximumSize">
-                <size>
-                  <width>200</width>
-                  <height>16777215</height>
-                </size>
-              </property>
-              <property name="spacing">
-                <number>5</number>
-              </property>
-              <item>
-                <property name="text">
-                  <string>Quản lý &amp; Nhập điểm</string>
-                </property>
-              </item>
-              <item>
-                <property name="text">
-                  <string>Ca thi &amp; Phòng thi</string>
-                </property>
-              </item>
-              <item>
-                <property name="text">
-                  <string>Danh sách Sinh viên</string>
-                </property>
-              </item>
-              <item>
-                <property name="text">
-                  <string>Danh mục Môn thi</string>
-                </property>
-              </item>
-              <item>
-                <property name="text">
-                  <string>Thống kê &amp; Báo cáo</string>
-                </property>
-              </item>
-              <item>
-                <property name="text">
-                  <string>Quản lý Tài khoản</string>
-                </property>
-              </item>
-            </widget>
-          </item>
-          <item>
-            <widget class="QLabel" name="userLabel">
-              <property name="text">
-                <string>Người dùng</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QPushButton" name="helpButton">
-              <property name="text">
-                <string>Hướng dẫn</string>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QPushButton" name="logoutButton">
-              <property name="text">
-                <string>Đăng xuất</string>
-              </property>
-            </widget>
-          </item>
-        </layout>
-      </item>
-      <item>
-        <widget class="QWidget" name="pageContainer">
-          <layout class="QVBoxLayout" name="pageLayout">
+        <widget class="QFrame" name="sidebarFrame">
+          <property name="minimumSize">
+            <size>
+              <width>248</width>
+              <height>0</height>
+            </size>
+          </property>
+          <property name="maximumSize">
+            <size>
+              <width>248</width>
+              <height>16777215</height>
+            </size>
+          </property>
+          <layout class="QVBoxLayout" name="sidebarLayout">
+            <property name="spacing">
+              <number>12</number>
+            </property>
+            <property name="leftMargin">
+              <number>12</number>
+            </property>
             <property name="topMargin">
-              <number>0</number>
+              <number>16</number>
+            </property>
+            <property name="rightMargin">
+              <number>12</number>
             </property>
             <property name="bottomMargin">
+              <number>16</number>
+            </property>
+            <item>
+              <layout class="QHBoxLayout" name="brandRow">
+                <property name="spacing">
+                  <number>10</number>
+                </property>
+                <property name="leftMargin">
+                  <number>4</number>
+                </property>
+                <property name="rightMargin">
+                  <number>4</number>
+                </property>
+                <item>
+                  <widget class="QLabel" name="brandLogo">
+                    <property name="minimumSize">
+                      <size>
+                        <width>34</width>
+                        <height>34</height>
+                      </size>
+                    </property>
+                    <property name="maximumSize">
+                      <size>
+                        <width>34</width>
+                        <height>34</height>
+                      </size>
+                    </property>
+                  </widget>
+                </item>
+                <item>
+                  <widget class="QLabel" name="brand">
+                    <property name="text">
+                      <string>EMS - Điểm Thi</string>
+                    </property>
+                  </widget>
+                </item>
+              </layout>
+            </item>
+            <item>
+              <widget class="QFrame" name="sidebarDivider">
+                <property name="frameShape">
+                  <enum>QFrame::HLine</enum>
+                </property>
+              </widget>
+            </item>
+            <item>
+              <widget class="QListWidget" name="menu">
+                <property name="horizontalScrollBarPolicy">
+                  <enum>Qt::ScrollBarAlwaysOff</enum>
+                </property>
+                <property name="spacing">
+                  <number>2</number>
+                </property>
+                <property name="iconSize">
+                  <size>
+                    <width>18</width>
+                    <height>18</height>
+                  </size>
+                </property>
+                <item>
+                  <property name="text">
+                    <string>Quản lý &amp; Nhập điểm</string>
+                  </property>
+                </item>
+                <item>
+                  <property name="text">
+                    <string>Danh sách Sinh viên</string>
+                  </property>
+                </item>
+                <item>
+                  <property name="text">
+                    <string>Danh mục Môn học</string>
+                  </property>
+                </item>
+                <item>
+                  <property name="text">
+                    <string>Thống kê &amp; Báo cáo</string>
+                  </property>
+                </item>
+                <item>
+                  <property name="text">
+                    <string>Quản lý Tài khoản</string>
+                  </property>
+                </item>
+              </widget>
+            </item>
+            <item>
+              <widget class="QFrame" name="userCard">
+                <layout class="QVBoxLayout" name="userCardLayout">
+                  <property name="spacing">
+                    <number>10</number>
+                  </property>
+                  <property name="leftMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="topMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="rightMargin">
+                    <number>12</number>
+                  </property>
+                  <property name="bottomMargin">
+                    <number>12</number>
+                  </property>
+                  <item>
+                    <layout class="QHBoxLayout" name="userInfoRow">
+                      <property name="spacing">
+                        <number>10</number>
+                      </property>
+                      <item>
+                        <widget class="QLabel" name="userAvatar">
+                          <property name="minimumSize">
+                            <size>
+                              <width>34</width>
+                              <height>34</height>
+                            </size>
+                          </property>
+                          <property name="maximumSize">
+                            <size>
+                              <width>34</width>
+                              <height>34</height>
+                            </size>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <layout class="QVBoxLayout" name="userTextCol">
+                          <property name="spacing">
+                            <number>2</number>
+                          </property>
+                          <item>
+                            <widget class="QLabel" name="userLabel">
+                              <property name="text">
+                                <string>Người dùng</string>
+                              </property>
+                            </widget>
+                          </item>
+                          <item>
+                            <widget class="QLabel" name="roleLabel">
+                              <property name="text">
+                                <string>[Vai trò]</string>
+                              </property>
+                            </widget>
+                          </item>
+                        </layout>
+                      </item>
+                    </layout>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="logoutButton">
+                      <property name="cursor">
+                        <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
+                      <property name="text">
+                        <string>Đăng xuất</string>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </widget>
+            </item>
+          </layout>
+        </widget>
+      </item>
+      <item>
+        <widget class="QWidget" name="rightPanel">
+          <layout class="QVBoxLayout" name="rightLayout">
+            <property name="spacing">
               <number>0</number>
             </property>
             <property name="leftMargin">
               <number>0</number>
             </property>
+            <property name="topMargin">
+              <number>0</number>
+            </property>
             <property name="rightMargin">
               <number>0</number>
             </property>
+            <property name="bottomMargin">
+              <number>0</number>
+            </property>
+            <item>
+              <widget class="QFrame" name="topHeader">
+                <property name="minimumSize">
+                  <size>
+                    <width>0</width>
+                    <height>62</height>
+                  </size>
+                </property>
+                <property name="maximumSize">
+                  <size>
+                    <width>16777215</width>
+                    <height>62</height>
+                  </size>
+                </property>
+                <layout class="QHBoxLayout" name="headerLayout">
+                  <property name="spacing">
+                    <number>14</number>
+                  </property>
+                  <property name="leftMargin">
+                    <number>24</number>
+                  </property>
+                  <property name="topMargin">
+                    <number>8</number>
+                  </property>
+                  <property name="rightMargin">
+                    <number>24</number>
+                  </property>
+                  <property name="bottomMargin">
+                    <number>8</number>
+                  </property>
+                  <item>
+                    <widget class="QLabel" name="appTitle">
+                      <property name="text">
+                        <string>EMS - QUẢN LÝ ĐIỂM THI</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <spacer name="headerSpacer">
+                      <property name="orientation">
+                        <enum>Qt::Horizontal</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                        <size>
+                          <width>40</width>
+                          <height>20</height>
+                        </size>
+                      </property>
+                    </spacer>
+                  </item>
+                  <item>
+                    <widget class="QLabel" name="headerAvatar">
+                      <property name="minimumSize">
+                        <size>
+                          <width>32</width>
+                          <height>32</height>
+                        </size>
+                      </property>
+                      <property name="maximumSize">
+                        <size>
+                          <width>32</width>
+                          <height>32</height>
+                        </size>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <layout class="QVBoxLayout" name="headerUserCol">
+                      <property name="spacing">
+                        <number>1</number>
+                      </property>
+                      <item>
+                        <widget class="QLabel" name="headerUserLabel">
+                          <property name="text">
+                            <string>Phòng Đào Tạo</string>
+                          </property>
+                        </widget>
+                      </item>
+                      <item>
+                        <widget class="QLabel" name="headerRoleLabel">
+                          <property name="text">
+                            <string>Admin</string>
+                          </property>
+                        </widget>
+                      </item>
+                    </layout>
+                  </item>
+                  <item>
+                    <widget class="QPushButton" name="helpButton">
+                      <property name="cursor">
+                        <cursorShape>PointingHandCursor</cursorShape>
+                      </property>
+                      <property name="text">
+                        <string>Hướng dẫn</string>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </widget>
+            </item>
+            <item>
+              <widget class="QWidget" name="contentArea">
+                <layout class="QVBoxLayout" name="contentLayout">
+                  <property name="spacing">
+                    <number>12</number>
+                  </property>
+                  <property name="leftMargin">
+                    <number>24</number>
+                  </property>
+                  <property name="topMargin">
+                    <number>14</number>
+                  </property>
+                  <property name="rightMargin">
+                    <number>24</number>
+                  </property>
+                  <property name="bottomMargin">
+                    <number>10</number>
+                  </property>
+                  <item>
+                    <widget class="QLabel" name="breadcrumbLabel">
+                      <property name="text">
+                        <string>Trang chủ  ›  Quản lý &amp; Nhập điểm</string>
+                      </property>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QWidget" name="pageContainer">
+                      <layout class="QVBoxLayout" name="pageLayout">
+                        <property name="spacing">
+                          <number>0</number>
+                        </property>
+                        <property name="leftMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                          <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                          <number>0</number>
+                        </property>
+                      </layout>
+                    </widget>
+                  </item>
+                  <item>
+                    <widget class="QLabel" name="versionLabel">
+                      <property name="alignment">
+                        <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                      </property>
+                      <property name="text">
+                        <string>v1.0.0</string>
+                      </property>
+                    </widget>
+                  </item>
+                </layout>
+              </widget>
+            </item>
           </layout>
         </widget>
       </item>

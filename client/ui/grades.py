@@ -1,166 +1,356 @@
 from functools import partial
 from pathlib import Path
 
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from reports import export
-from .table import TablePage
-from .widgets import TITLE, confirm, form, load_ui
+from api import ApiError, matches_query, normalize_text
+from reports import export_grades_excel, export_grades_pdf
+from .icons import svg_icon
+from .table import PAGE_SIZE, TablePage
+from .widgets import TITLE, confirm, form, load_ui, make_pill_cell
 
-HEAD = ["Mã SV","Họ và tên","Môn thi","Ca thi (Phòng - Ngày - Giờ)","Điểm thi","Người nhập","Trạng thái"]
+EXPORT_HEADERS = [
+    "Mã SV",
+    "Họ và tên",
+    "Mã môn",
+    "Tên môn học",
+    "Điểm thi",
+    "Người nhập",
+    "Trạng thái",
+]
+
+SORT_PRESETS = [
+    ("Mã SV (Tăng dần)", 2, Qt.AscendingOrder),
+    ("Mã SV (Giảm dần)", 2, Qt.DescendingOrder),
+    ("Họ và tên (A → Z)", 3, Qt.AscendingOrder),
+    ("Họ và tên (Z → A)", 3, Qt.DescendingOrder),
+    ("Mã môn (Tăng dần)", 4, Qt.AscendingOrder),
+    ("Tên môn học (A → Z)", 5, Qt.AscendingOrder),
+    ("Điểm thi (Giảm dần)", 6, Qt.DescendingOrder),
+    ("Điểm thi (Tăng dần)", 6, Qt.AscendingOrder),
+    ("Người nhập (A → Z)", 7, Qt.AscendingOrder),
+    ("Trạng thái (Cấm thi trước)", 8, Qt.AscendingOrder),
+    ("Trạng thái (Đủ ĐK trước)", 8, Qt.DescendingOrder),
+]
 
 
 class GradesPage(TablePage):
-    def __init__(self, db, user, session, statistics=False):
-        super().__init__(db, "statistics" if statistics else "grades")
-        self.user = user
-        self.session = session
-        self.statistics = statistics
-        self.selected = set()
-        self.combo = self.ui.sessionCombo
-        for key, values in db.sessions.items():
-            subject = db.subjects[values[0]][0]
-            self.combo.addItem(subject + " - " + db.session(key), key)
-        self.combo.setCurrentIndex(max(0, self.combo.findData(self.session)))
-        self.session = self.combo.currentData()
-        self.combo.currentIndexChanged.connect(self.change_session)
-        if not statistics:
-            self.sort = self.ui.sortCombo
-            self.add = self.ui.addButton
-            self.save = self.ui.saveButton
-            self.lock = self.ui.lockButton
-            self.all_box = self.ui.selectAll
-            self.sort.currentIndexChanged.connect(self.reset)
-            self.add.clicked.connect(lambda: self.edit_grade())
-            self.save.clicked.connect(self.commit)
-            self.lock.clicked.connect(self.toggle_lock)
-            self.all_box.clicked.connect(self.select_page)
-        self.ui.pdfButton.clicked.connect(lambda: self.download("pdf"))
-        self.ui.excelButton.clicked.connect(lambda: self.download("xlsx"))
+    def __init__(self, api, subject_id: int | str = "ALL"):
+        super().__init__(api, "grades")
+        self.api = api
+        self.is_admin = api.is_admin()
+        self.subject_id: int | str = subject_id
+        self.selected: set[int] = set()
+        self._syncing_sort = False
+        self._marks: list[dict] = []
+        self._subjects: list[dict] = []
+
+        self.sortable_columns = {
+            2: lambda r: (r["student_id"].casefold(), r["subject_id"]),
+            3: lambda r: (normalize_text(r["full_name"]), r["student_id"].casefold()),
+            4: lambda r: (r["subject_id"], r["student_id"].casefold()),
+            5: lambda r: (normalize_text(r["subject_name"]), r["student_id"].casefold()),
+            6: lambda r: (r["mark"], r["student_id"].casefold()),
+            7: lambda r: (r["last_updated_by"].casefold(), r["student_id"].casefold()),
+            8: lambda r: (0 if r["is_banned"] else 1, r["student_id"].casefold()),
+        }
+
+        self.subject_combo = self.ui.subjectCombo
+        self.subject_combo.currentIndexChanged.connect(self.change_subject)
+
+        self.sort_combo = self.ui.sortCombo
+        for label, col, order in SORT_PRESETS:
+            self.sort_combo.addItem(label, (col, order))
+        self.sort_combo.currentIndexChanged.connect(self.on_sort_combo_changed)
+
+        self.add_btn = self.ui.addButton
+        self.refresh_btn = self.ui.refreshButton
+        self.pdf_btn = self.ui.pdfButton
+        self.excel_btn = self.ui.excelButton
+        self.all_box = self.ui.selectAll
+
+        self.add_btn.setIcon(svg_icon("plus", 15, "#FFFFFF"))
+        self.add_btn.setIconSize(QSize(15, 15))
+        self.refresh_btn.setIcon(svg_icon("refresh", 15, "#FFFFFF"))
+        self.refresh_btn.setIconSize(QSize(15, 15))
+        self.pdf_btn.setIcon(svg_icon("pdf", 15, "#DC2626"))
+        self.pdf_btn.setIconSize(QSize(15, 15))
+        self.excel_btn.setIcon(svg_icon("excel", 15, "#15803D"))
+        self.excel_btn.setIconSize(QSize(15, 15))
+
+        self.add_btn.clicked.connect(lambda: self.edit_grade())
+        self.refresh_btn.clicked.connect(self.reload_data)
+        self.pdf_btn.clicked.connect(lambda: self.download("pdf"))
+        self.excel_btn.clicked.connect(lambda: self.download("xlsx"))
+        self.all_box.clicked.connect(self.select_page)
+
+        self.set_sort(2, Qt.AscendingOrder, refresh=False)
+        self.reload_data()
+
+    def reload_data(self):
+        try:
+            self._subjects = self.api.list_subjects()
+            self._marks = self.api.list_marks()
+        except ApiError as exc:
+            QMessageBox.warning(self.ui, TITLE, str(exc))
+            return
+
+        self.subject_combo.blockSignals(True)
+        try:
+            current_target = self.subject_id
+            self.subject_combo.clear()
+            self.subject_combo.addItem("Tất cả môn học", "ALL")
+            for sub in self._subjects:
+                self.subject_combo.addItem(
+                    f"[{sub['subject_id']}] {sub['subject_name']}",
+                    sub["subject_id"],
+                )
+            idx = self.subject_combo.findData(current_target)
+            self.subject_combo.setCurrentIndex(max(0, idx))
+            self.subject_id = self.subject_combo.currentData()
+        finally:
+            self.subject_combo.blockSignals(False)
+
+        valid_ids = {m["id"] for m in self._marks}
+        self.selected &= valid_ids
         self.refresh()
 
-    def change_session(self):
-        self.session = self.combo.currentData()
-        self.reset()
-
-    def reset(self):
+    def change_subject(self):
+        self.subject_id = self.subject_combo.currentData()
         self.selected.clear()
         self.go(0)
 
-    def grade_rows(self):
-        db, c = self.db,self.session
+    def on_sort_combo_changed(self):
+        if self._syncing_sort:
+            return
+        data = self.sort_combo.currentData()
+        if data:
+            col, order = data
+            self.set_sort(col, order, refresh=True)
+
+    def on_sort_changed(self, col: int, order: Qt.SortOrder):
+        self._syncing_sort = True
+        try:
+            for i in range(self.sort_combo.count()):
+                if self.sort_combo.itemData(i) == (col, order):
+                    self.sort_combo.setCurrentIndex(i)
+                    return
+        finally:
+            self._syncing_sort = False
+
+    def filtered_rows(self) -> list[dict]:
+        query = self.search.text()
         result = []
-        for (session,s),(score,user) in db.grades.items():
-            if session != c:
+        for r in self._marks:
+            if self.subject_id != "ALL" and r["subject_id"] != self.subject_id:
                 continue
-            name = db.students[s][0]
-            if not self.statistics and self.search.text().strip().casefold() not in (s+" "+name).casefold():
+            if query and not matches_query(
+                query,
+                r["student_id"],
+                r["full_name"],
+                str(r["subject_id"]),
+                r["subject_name"],
+            ):
                 continue
-            result.append([s,name,db.subject(db.sessions[c][0]),db.session(c),score,user,
-                           "Đã khóa" if c in db.locked else "Đang mở"])
-        index = self.sort.currentIndex() if not self.statistics else 0
-        return sorted(result,key=lambda r:r[[0,4,4,1][index]],reverse=index==1)
+            result.append(r)
+        return self.apply_sort(result)
 
     def refresh(self):
-        if self.statistics:
-            self.chart()
-            return
-        locked = self.session in self.db.locked
-        rows = self.grade_rows()
-        self.add.setEnabled(bool(self.session) and not locked)
-        self.save.setText("Lưu thay đổi *" if self.db.has_changes() else "Lưu thay đổi")
-        self.lock.setText("Mở khóa" if locked else "Khóa bảng điểm")
-        self.lock.setEnabled(locked or any(c == self.session for c, s in self.db.grades))
-        self.show_rows(rows, None if locked else self.edit_grade, self.checkbox)
+        rows = self.filtered_rows()
+
+        def row_style(rec: dict):
+            if rec["is_banned"]:
+                return ("#FEE2E2", "#991B1B", True)
+            return ("#FFFFFF", "#0F172A", False)
+
+        def custom_cell(rec: dict, col: int, _val, row_bg: str):
+            if col == 8:
+                border_hex = "#FCA5A5" if rec["is_banned"] else "#F1F5F9"
+                if rec["is_banned"]:
+                    return make_pill_cell(
+                        "Cấm thi", "#DC2626", "#FFFFFF", row_bg=row_bg, border_color=border_hex
+                    )
+                return make_pill_cell(
+                    "Đủ điều kiện", "#16A34A", "#FFFFFF", row_bg=row_bg, border_color=border_hex
+                )
+            return None
+
+        self.show_rows(
+            rows,
+            cells_fn=lambda r: [
+                r["student_id"],
+                r["full_name"],
+                str(r["subject_id"]),
+                r["subject_name"],
+                f"{r['mark']:.1f}",
+                r["last_updated_by"],
+                r["status"],
+            ],
+            key_fn=lambda r: r["id"],
+            edit_fn=self.edit_grade,
+            delete_fn=self.remove if self.is_admin else None,
+            checkbox_fn=self.checkbox,
+            custom_cell_fn=custom_cell,
+            row_style_fn=row_style,
+            center_cols={1, 2, 4, 6, 7, 8},
+            stretch_cols={3, 5},
+            show_actions_col=True,
+        )
         self.all_box.setChecked(bool(self.visible_keys) and self.visible_keys <= self.selected)
 
-    def checkbox(self, key):
-        check = load_ui("row_check")
-        check.setChecked(key in self.selected)
-        check.toggled.connect(partial(self.select_one, key))
-        return check
+    def checkbox(self, mark_id: int, row_bg: str):
+        wrapper = load_ui("row_check")
+        wrapper.setAttribute(Qt.WA_StyledBackground, True)
+        border_hex = "#FCA5A5" if row_bg.upper() == "#FEE2E2" else "#F1F5F9"
+        wrapper.setStyleSheet(
+            f"QWidget#RowCheck {{ background-color: {row_bg}; border-bottom: 1px solid {border_hex}; }}"
+        )
+        wrapper.checkBox.setChecked(mark_id in self.selected)
+        wrapper.checkBox.toggled.connect(partial(self.select_one, mark_id))
+        return wrapper
 
-    def select_page(self,on):
-        if on:
+    def select_page(self, checked: bool):
+        if checked:
             self.selected.update(self.visible_keys)
         else:
             self.selected.difference_update(self.visible_keys)
         self.refresh()
 
-    def select_one(self,key,on):
-        (self.selected.add if on else self.selected.discard)(key)
-        self.all_box.setChecked(self.visible_keys <= self.selected)
+    def select_one(self, mark_id: int, checked: bool):
+        (self.selected.add if checked else self.selected.discard)(mark_id)
+        self.all_box.setChecked(bool(self.visible_keys) and self.visible_keys <= self.selected)
 
-    def edit_grade(self,key=None):
-        db,c = self.db,self.session
-        options = {s:f"{s} - {v[0]}" for s,v in db.students.items()
-                   if (s==key if key else (c,s) not in db.grades)}
-        if not options:
-            QMessageBox.information(self.ui,TITLE,"Không còn sinh viên chưa nhập điểm. Hãy thêm sinh viên hoặc chọn ca khác.")
+    def edit_grade(self, mark_id: int | None = None):
+        try:
+            students = self.api.list_students()
+            subjects = self.api.list_subjects()
+        except ApiError as exc:
+            QMessageBox.warning(self.ui, TITLE, str(exc))
             return
-        score = str(db.grades[c,key][0]) if key else ""
-        def submit(s,value):
-            nonlocal key
-            db.grade(c,s,value,self.user,bool(key))
-            key = s
-        title = "Sửa điểm" if key else None
-        if form(self.ui, "grade", [options, score], submit, title, self.combo.currentText()):
-            self.search.clear()
-            self.number = next(i for i,r in enumerate(self.grade_rows()) if r[0]==key)//10
-            self.refresh()
 
-    def remove(self, key):
-        if confirm(self.ui, f"Xóa bản ghi của {key}?"):
-            del self.db.grades[self.session, key]
-            self.selected.discard(key)
-            self.refresh()
-
-    def commit(self):
-        self.db.save_grades()
-        self.refresh()
-        self.ui.window().statusBar().showMessage("Đã lưu bảng điểm trong phiên này.",4000)
-
-    def toggle_lock(self):
-        if not confirm(self.ui, self.lock.text().strip()+" cho "+self.combo.currentText()+"?"):
+        if not students or not subjects:
+            QMessageBox.information(
+                self.ui,
+                TITLE,
+                "Cần có ít nhất 1 sinh viên và 1 môn học trong cơ sở dữ liệu trước khi nhập điểm.",
+            )
             return
-        self.db.locked.symmetric_difference_update({self.session})
-        self.commit()
 
-    def chart(self):
-        scores = [row[4] for row in self.grade_rows()]
-        n = len(scores)
-        passed = sum(x >= 5 for x in scores)
-        self.ui.summary.setText(
-            f"{n} sinh viên     •     Trung bình {sum(scores)/n:.2f}     •     Đạt từ 5 điểm {passed/n:.1%}"
-            if n else "Chưa có điểm cho ca thi này."
-        )
-        ranges = [(0, 5, "Dưới 5"), (5, 6.5, "5 đến dưới 6,5"),
-                  (6.5, 8, "6,5 đến dưới 8"), (8, 11, "8 đến 10")]
-        for i, (low, high, text) in enumerate(ranges):
-            label = getattr(self.ui, f"rangeLabel{i}")
-            bar = getattr(self.ui, f"bar{i}")
-            label.setVisible(bool(n))
-            bar.setVisible(bool(n))
-            if n:
-                count = sum(low <= x < high for x in scores)
-                label.setText(f"{text}     •     {count} sinh viên ({count/n:.1%})")
-                bar.setRange(0, n)
-                bar.setValue(count)
+        student_options = {
+            st["student_id"]: f"{st['student_id']} - {st['full_name']}"
+            for st in students
+        }
+        subject_options = {
+            sub["subject_id"]: f"[{sub['subject_id']}] {sub['subject_name']}"
+            for sub in subjects
+        }
 
-    def download(self,ext):
-        rows = [row for row in self.grade_rows() if not self.selected or row[0] in self.selected]
-        if not rows:
-            QMessageBox.information(self.ui,TITLE,"Chưa có điểm để xuất.")
-            return
-        path,_ = QFileDialog.getSaveFileName(self.ui,"Xuất bảng điểm","BangDiem."+ext,f"{ext.upper()} (*.{ext})")
-        if path:
-            if not path.lower().endswith("."+ext):
-                path += "."+ext
-            try:
-                export(path,HEAD,rows)
-                if not Path(path).stat().st_size:
-                    raise OSError("Tệp trống.")
-            except (OSError,ValueError) as exc:
-                QMessageBox.warning(self.ui,TITLE,str(exc))
+        if mark_id is not None:
+            record = next((m for m in self._marks if m["id"] == mark_id), None)
+            if not record:
+                return
+            default_student = (student_options, record["student_id"], False)
+            default_subject = (subject_options, record["subject_id"], False)
+            default_mark = f"{record['mark']:.1f}"
+            default_banned = record["is_banned"]
+            title = "Cập nhật điểm thi"
+            hint = f"Sửa điểm sinh viên {record['student_id']} — [{record['subject_id']}] {record['subject_name']}"
+        else:
+            default_sub = (
+                self.subject_id
+                if self.subject_id != "ALL" and self.subject_id in subject_options
+                else next(iter(subject_options))
+            )
+            default_student = (student_options, None, True)
+            default_subject = (subject_options, default_sub, True)
+            default_mark = ""
+            default_banned = False
+            title = "Nhập điểm thi"
+            hint = "Chọn sinh viên, môn học, nhập điểm 0 - 10 (1 chữ số thập phân) hoặc đánh dấu Cấm thi."
+
+        saved_id = mark_id
+
+        def submit(student_id, subject_id, raw_mark, is_banned):
+            nonlocal saved_id
+            if mark_id is not None:
+                self.api.update_mark(mark_id, raw_mark, banned=is_banned)
             else:
-                QMessageBox.information(self.ui,TITLE,f"Đã xuất {len(rows)} dòng.")
+                created = self.api.create_mark(student_id, subject_id, raw_mark, banned=is_banned)
+                saved_id = int(created["id"])
+
+        if form(
+            self.ui,
+            "grade",
+            [default_student, default_subject, default_mark, default_banned],
+            submit,
+            title=title,
+            hint=hint,
+            optional_indices={2},
+        ):
+            self.reload_data()
+            rows = self.filtered_rows()
+            pos = next((i for i, r in enumerate(rows) if r["id"] == saved_id), None)
+            if pos is not None:
+                self.number = pos // PAGE_SIZE
+                self.refresh()
+
+    def remove(self, mark_id: int):
+        if not self.is_admin:
+            QMessageBox.warning(self.ui, TITLE, "Chỉ tài khoản Admin mới có quyền xóa điểm thi.")
+            return
+        rec = next((m for m in self._marks if m["id"] == mark_id), None)
+        if not rec:
+            return
+        if not confirm(
+            self.ui,
+            f"Xóa điểm môn [{rec['subject_id']}] {rec['subject_name']} của sinh viên {rec['student_id']} ({rec['full_name']})?",
+        ):
+            return
+        try:
+            self.api.delete_mark(mark_id)
+        except ApiError as exc:
+            QMessageBox.warning(self.ui, TITLE, str(exc))
+            return
+        self.selected.discard(mark_id)
+        self.reload_data()
+
+    def download(self, ext: str):
+        all_rows = self.filtered_rows()
+        rows = [r for r in all_rows if not self.selected or r["id"] in self.selected]
+        if not rows:
+            QMessageBox.information(self.ui, TITLE, "Chưa có dữ liệu điểm thi để xuất.")
+            return
+
+        default_name = "BangDiemThi." + ext
+        file_filter = "Excel (*.xlsx)" if ext == "xlsx" else "PDF (*.pdf)"
+        path, _ = QFileDialog.getSaveFileName(self.ui, "Xuất bảng điểm thi", default_name, file_filter)
+        if not path:
+            return
+        if not path.lower().endswith("." + ext):
+            path += "." + ext
+
+        table_rows = [
+            [
+                r["student_id"],
+                r["full_name"],
+                r["subject_id"],
+                r["subject_name"],
+                round(r["mark"], 1),
+                r["last_updated_by"],
+                r["status"],
+            ]
+            for r in rows
+        ]
+        subtitle = f"Phạm vi: {self.subject_combo.currentText()}  •  Tổng số bản ghi: {len(rows)}"
+        try:
+            if ext == "xlsx":
+                export_grades_excel(path, EXPORT_HEADERS, table_rows, subtitle=subtitle)
+            else:
+                export_grades_pdf(path, EXPORT_HEADERS, table_rows, subtitle=subtitle)
+            if not Path(path).stat().st_size:
+                raise OSError("Tệp xuất ra bị trống.")
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self.ui, TITLE, f"Lỗi khi xuất tệp: {exc}")
+        else:
+            QMessageBox.information(self.ui, TITLE, f"Đã xuất thành công {len(rows)} dòng ra:\n{path}")

@@ -3,19 +3,38 @@
   <class>RowActions</class>
   <widget class="QWidget" name="RowActions">
     <layout class="QHBoxLayout" name="buttons">
-      <property name="leftMargin"><number>4</number></property>
+      <property name="spacing"><number>6</number></property>
+      <property name="leftMargin"><number>6</number></property>
       <property name="topMargin"><number>4</number></property>
-      <property name="rightMargin"><number>4</number></property>
+      <property name="rightMargin"><number>6</number></property>
       <property name="bottomMargin"><number>4</number></property>
       <item>
+        <spacer name="leftSp">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>2</width><height>10</height></size></property>
+        </spacer>
+      </item>
+      <item>
         <widget class="QPushButton" name="editButton">
-          <property name="text"><string>Sửa</string></property>
+          <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+          <property name="toolTip"><string>Sửa</string></property>
+          <property name="text"><string /></property>
+          <property name="variant" stdset="0"><string>icon-edit</string></property>
         </widget>
       </item>
       <item>
         <widget class="QPushButton" name="deleteButton">
-          <property name="text"><string>Xóa</string></property>
+          <property name="cursor"><cursorShape>PointingHandCursor</cursorShape></property>
+          <property name="toolTip"><string>Xóa</string></property>
+          <property name="text"><string /></property>
+          <property name="variant" stdset="0"><string>icon-delete</string></property>
         </widget>
+      </item>
+      <item>
+        <spacer name="rightSp">
+          <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          <property name="sizeHint" stdset="0"><size><width>2</width><height>10</height></size></property>
+        </spacer>
       </item>
     </layout>
   </widget>

@@ -8,8 +8,6 @@ from .ui_login import Ui_LoginForm
 from .ui_register import Ui_RegisterForm
 from .ui_row_actions import Ui_RowActions
 from .ui_row_check import Ui_RowCheck
-from .ui_session import Ui_SessionForm
-from .ui_sessions import Ui_SessionsForm
 from .ui_statistics import Ui_StatisticsForm
 from .ui_student import Ui_StudentForm
 from .ui_students import Ui_StudentsForm
@@ -46,15 +44,7 @@ class RowActions(QtWidgets.QWidget, Ui_RowActions):
     pass
 
 
-class RowCheck(QtWidgets.QCheckBox, Ui_RowCheck):
-    pass
-
-
-class SessionForm(QtWidgets.QDialog, Ui_SessionForm):
-    pass
-
-
-class SessionsForm(QtWidgets.QWidget, Ui_SessionsForm):
+class RowCheck(QtWidgets.QWidget, Ui_RowCheck):
     pass
 
 
@@ -91,8 +81,6 @@ FORMS = {
     "register": RegisterForm,
     "row_actions": RowActions,
     "row_check": RowCheck,
-    "session": SessionForm,
-    "sessions": SessionsForm,
     "statistics": StatisticsForm,
     "student": StudentForm,
     "students": StudentsForm,

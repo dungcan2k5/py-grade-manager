@@ -6,7 +6,6 @@ on:
       - dev
     paths:
       - "docker-compose.yml"
-      - ".env.example"
       - "backend/**"
       - ".github/workflows/deploy.yml"
   workflow_dispatch:
@@ -39,9 +38,14 @@ jobs:
             --exclude='*.pyc' \
             --exclude='*.local.sql' \
             --exclude='.env' \
-            -czf - docker-compose.yml .env.example backend \
+            -czf - docker-compose.yml backend \
           | ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" \
-            "mkdir -p ~/py-grade-manager && rm -rf ~/py-grade-manager/backend && tar -xzf - -C ~/py-grade-manager"
+            "mkdir -p ~/py-grade-manager \
+             && if [ -f ~/py-grade-manager/backend/.env ]; then cp ~/py-grade-manager/backend/.env ~/py-grade-manager/.backend.env.bak; \
+                elif [ -f ~/py-grade-manager/.env ]; then mv ~/py-grade-manager/.env ~/py-grade-manager/.backend.env.bak; fi \
+             && rm -rf ~/py-grade-manager/backend \
+             && tar -xzf - -C ~/py-grade-manager \
+             && if [ -f ~/py-grade-manager/.backend.env.bak ]; then mv ~/py-grade-manager/.backend.env.bak ~/py-grade-manager/backend/.env; fi"
 
       - name: Deploy MariaDB and FastAPI backend on VPS
         env:
@@ -53,22 +57,22 @@ jobs:
             set -euo pipefail
             cd ~/py-grade-manager
 
-            if [ ! -f .env ]; then
-              cp .env.example .env
-              echo "Created .env from .env.example on VPS."
+            if [ ! -f backend/.env ]; then
+              cp backend/.env.example backend/.env
+              echo "Created backend/.env from backend/.env.example on VPS."
             else
-              echo "Keeping existing .env on VPS."
+              echo "Keeping existing backend/.env on VPS."
             fi
 
-            sed -i 's/\r$//' .env backend/sql/init.sql
+            sed -i 's/\r$//' backend/.env backend/sql/init.sql
 
-            if grep -q '^DB_NAME=mark_input_db$' .env; then
-              sed -i 's/^DB_NAME=mark_input_db$/DB_NAME=marks_management/' .env
-              echo "Updated DB_NAME in VPS .env to marks_management."
+            if grep -q '^DB_NAME=mark_input_db$' backend/.env; then
+              sed -i 's/^DB_NAME=mark_input_db$/DB_NAME=marks_management/' backend/.env
+              echo "Updated DB_NAME in VPS backend/.env to marks_management."
             fi
 
             set -a
-            source .env
+            source backend/.env
             set +a
 
             if docker info >/dev/null 2>&1; then
@@ -80,9 +84,11 @@ jobs:
               exit 1
             fi
 
-            $DOCKER_CMD compose up -d db
+            COMPOSE_CMD="$DOCKER_CMD compose --env-file backend/.env"
 
-            DB_CONTAINER_ID=$($DOCKER_CMD compose ps -q db)
+            $COMPOSE_CMD up -d db
+
+            DB_CONTAINER_ID=$($COMPOSE_CMD ps -q db)
             STATUS="starting"
             for i in $(seq 1 30); do
               STATUS=$($DOCKER_CMD inspect --format='{{.State.Health.Status}}' "$DB_CONTAINER_ID" 2>/dev/null || echo "starting")
@@ -95,19 +101,19 @@ jobs:
 
             if [ "$STATUS" != "healthy" ]; then
               echo "MariaDB did not become healthy in time. Recent logs:" >&2
-              $DOCKER_CMD compose logs --tail=50 db >&2
+              $COMPOSE_CMD logs --tail=50 db >&2
               exit 1
             fi
 
             echo "Applying backend/sql/init.sql..."
-            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" < backend/sql/init.sql
+            $COMPOSE_CMD exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" < backend/sql/init.sql
 
             echo "Ensuring privileges for ${DB_USER} on ${DB_NAME}..."
-            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" \
+            $COMPOSE_CMD exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" \
               -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;"
 
             echo "Building and starting FastAPI backend..."
-            $DOCKER_CMD compose up -d --build backend
+            $COMPOSE_CMD up -d --build backend
 
             BACKEND_OK=0
             for i in $(seq 1 20); do
@@ -121,16 +127,16 @@ jobs:
 
             if [ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]; then
               echo "Starting Cloudflare Tunnel container..."
-              $DOCKER_CMD compose up -d cloudflared
+              $COMPOSE_CMD up -d cloudflared
             else
-              echo "CLOUDFLARE_TUNNEL_TOKEN is empty in ~/py-grade-manager/.env; skipping cloudflared."
+              echo "CLOUDFLARE_TUNNEL_TOKEN is empty in ~/py-grade-manager/backend/.env; skipping cloudflared."
             fi
 
-            $DOCKER_CMD compose ps
+            $COMPOSE_CMD ps
 
             if [ "$BACKEND_OK" -ne 1 ]; then
               echo "FastAPI backend did not respond on 127.0.0.1:8000. Recent logs:" >&2
-              $DOCKER_CMD compose logs --tail=50 backend >&2
+              $COMPOSE_CMD logs --tail=50 backend >&2
               exit 1
             fi
 

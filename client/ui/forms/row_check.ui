@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
   <class>RowCheck</class>
-  <widget class="QCheckBox" name="RowCheck">
-    <property name="accessibleName"><string>Chọn dòng</string></property>
-    <property name="styleSheet"><string>margin-left: 9px;</string></property>
+  <widget class="QWidget" name="RowCheck">
+    <layout class="QHBoxLayout" name="checkLayout">
+      <property name="leftMargin"><number>0</number></property>
+      <property name="topMargin"><number>0</number></property>
+      <property name="rightMargin"><number>0</number></property>
+      <property name="bottomMargin"><number>0</number></property>
+      <item alignment="Qt::AlignHCenter|Qt::AlignVCenter">
+        <widget class="QCheckBox" name="checkBox">
+          <property name="accessibleName"><string>Chọn dòng</string></property>
+        </widget>
+      </item>
+    </layout>
   </widget>
   <resources/>
   <connections/>
