@@ -1,3 +1,5 @@
+name: py-grade-manager
+
 services:
   db:
     image: mariadb:11.4
@@ -14,7 +16,7 @@ services:
       - "127.0.0.1:3306:3306"
     volumes:
       - mariadb_data:/var/lib/mysql
-      - ./backend/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
@@ -23,10 +25,10 @@ services:
       start_period: 20s
 
   backend:
-    build: ./backend
+    build: .
     restart: unless-stopped
     env_file:
-      - ./backend/.env
+      - .env
     environment:
       DB_HOST: db
       DB_PORT: 3306

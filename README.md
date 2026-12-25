@@ -10,8 +10,8 @@ Dự án gồm 2 hệ thống tách biệt hoàn toàn (mỗi bên có `.env`, `
 2. Khởi chạy MariaDB bằng Docker và chạy FastAPI local:
 
 ```powershell
-docker compose --env-file backend/.env up -d db
 cd backend
+docker compose up -d db
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\fastapi dev main.py
 ```
@@ -19,7 +19,8 @@ cd backend
 Hoặc chạy trọn bộ MariaDB + Backend:
 
 ```powershell
-docker compose --env-file backend/.env up -d --build
+cd backend
+docker compose up -d --build
 ```
 
 ## Chạy Client (PySide6)
@@ -53,9 +54,9 @@ python -m venv .venv
 
 ```text
 .
-├── docker-compose.yml        # Chạy chung MariaDB + FastAPI backend (--env-file backend/.env)
 ├── backend/                  # --- SERVER (FastAPI + MariaDB SQL thuần) ---
 │   ├── .env.example          # Mẫu biến môi trường cho Backend & MariaDB
+│   ├── docker-compose.yml    # Chạy chung MariaDB + FastAPI backend + cloudflared
 │   ├── Dockerfile
 │   ├── requirements.txt
 │   ├── main.py
