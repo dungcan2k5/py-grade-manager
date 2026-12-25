@@ -37,7 +37,7 @@ jobs:
           scp $SSH_OPTS docker-compose.yml .env.example "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/"
           scp $SSH_OPTS backend/sql/init.sql "${VPS_USER}@${VPS_HOST}:~/py-grade-manager/backend/sql/"
 
-      - name: Start MariaDB container on VPS
+      - name: Start MariaDB and apply init.sql on VPS
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -53,6 +53,17 @@ jobs:
             else
               echo "Keeping existing .env on VPS."
             fi
+
+            sed -i 's/\r$//' .env backend/sql/init.sql
+
+            if grep -q '^DB_NAME=mark_input_db$' .env; then
+              sed -i 's/^DB_NAME=mark_input_db$/DB_NAME=marks_management/' .env
+              echo "Updated DB_NAME in VPS .env to marks_management."
+            fi
+
+            set -a
+            source .env
+            set +a
 
             if docker info >/dev/null 2>&1; then
               DOCKER_CMD="docker"
@@ -83,4 +94,15 @@ jobs:
               $DOCKER_CMD compose logs --tail=50 db >&2
               exit 1
             fi
+
+            echo "Applying backend/sql/init.sql..."
+            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" < backend/sql/init.sql
+
+            echo "Ensuring privileges for ${DB_USER} on ${DB_NAME}..."
+            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" \
+              -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;"
+
+            echo "Verifying tables..."
+            $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" "${DB_NAME}" \
+              -e "SHOW TABLES;"
           EOF
