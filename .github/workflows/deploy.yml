@@ -119,6 +119,13 @@ jobs:
               sleep 2
             done
 
+            if [ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]; then
+              echo "Starting Cloudflare Tunnel container..."
+              $DOCKER_CMD compose up -d cloudflared
+            else
+              echo "CLOUDFLARE_TUNNEL_TOKEN is empty in ~/py-grade-manager/.env; skipping cloudflared."
+            fi
+
             $DOCKER_CMD compose ps
 
             if [ "$BACKEND_OK" -ne 1 ]; then
@@ -127,5 +134,5 @@ jobs:
               exit 1
             fi
 
-            echo "FastAPI backend is up on http://127.0.0.1:8000 (ready for Cloudflare Tunnel)."
+            echo "Deploy completed."
           EOF
