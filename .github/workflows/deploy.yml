@@ -83,9 +83,9 @@ jobs:
               exit 1
             fi
 
-            $DOCKER_CMD compose up -d db
+            $DOCKER_CMD compose up -d db < /dev/null
 
-            DB_CONTAINER_ID=$($DOCKER_CMD compose ps -q db)
+            DB_CONTAINER_ID=$($DOCKER_CMD compose ps -q db < /dev/null)
             STATUS="starting"
             for i in $(seq 1 30); do
               STATUS=$($DOCKER_CMD inspect --format='{{.State.Health.Status}}' "$DB_CONTAINER_ID" 2>/dev/null || echo "starting")
@@ -98,7 +98,7 @@ jobs:
 
             if [ "$STATUS" != "healthy" ]; then
               echo "MariaDB did not become healthy in time. Recent logs:" >&2
-              $DOCKER_CMD compose logs --tail=50 db >&2
+              $DOCKER_CMD compose logs --tail=50 db < /dev/null >&2
               exit 1
             fi
 
@@ -107,16 +107,16 @@ jobs:
 
             echo "Ensuring privileges for ${DB_USER} on ${DB_NAME}..."
             $DOCKER_CMD compose exec -T db mariadb -u root --password="${DB_ROOT_PASSWORD}" \
-              -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;"
+              -e "GRANT ALL PRIVILEGES ON ${DB_NAME}.* TO '${DB_USER}'@'%'; FLUSH PRIVILEGES;" < /dev/null
 
             echo "Building and starting FastAPI backend..."
             ls -la routers
-            $DOCKER_CMD compose build --no-cache backend
-            $DOCKER_CMD compose up -d --force-recreate --no-deps backend
+            $DOCKER_CMD compose build --no-cache backend < /dev/null
+            $DOCKER_CMD compose up -d --force-recreate --no-deps backend < /dev/null
 
             BACKEND_OK=0
             for i in $(seq 1 20); do
-              if curl -fsS http://127.0.0.1:8000/api/health >/dev/null 2>&1; then
+              if curl -fsS http://127.0.0.1:8000/api/health < /dev/null >/dev/null 2>&1; then
                 BACKEND_OK=1
                 break
               fi
@@ -126,19 +126,19 @@ jobs:
 
             if [ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]; then
               echo "Starting Cloudflare Tunnel container..."
-              $DOCKER_CMD compose up -d cloudflared
+              $DOCKER_CMD compose up -d cloudflared < /dev/null
             else
               echo "CLOUDFLARE_TUNNEL_TOKEN is empty in ~/py-grade-manager/backend/.env; skipping cloudflared."
             fi
 
-            $DOCKER_CMD compose ps
+            $DOCKER_CMD compose ps < /dev/null
 
             if [ "$BACKEND_OK" -ne 1 ]; then
               echo "FastAPI backend /api/health did not respond on 127.0.0.1:8000. Recent logs:" >&2
-              $DOCKER_CMD compose logs --tail=50 backend >&2
+              $DOCKER_CMD compose logs --tail=50 backend < /dev/null >&2
               exit 1
             fi
 
-            curl -fsS http://127.0.0.1:8000/openapi.json | head -c 250; echo
+            curl -fsS http://127.0.0.1:8000/openapi.json < /dev/null | head -c 250; echo
             echo "Deploy completed."
           EOF
