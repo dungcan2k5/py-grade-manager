@@ -82,8 +82,8 @@ class Ui_AccountsForm(object):
         self.cardLayout.addLayout(self.toolbarLayout)
 
         self.recordsTable = QTableWidget(self.cardFrame)
-        if (self.recordsTable.columnCount() < 5):
-            self.recordsTable.setColumnCount(5)
+        if (self.recordsTable.columnCount() < 6):
+            self.recordsTable.setColumnCount(6)
         __qtablewidgetitem = QTableWidgetItem()
         self.recordsTable.setHorizontalHeaderItem(0, __qtablewidgetitem)
         __qtablewidgetitem1 = QTableWidgetItem()
@@ -94,6 +94,8 @@ class Ui_AccountsForm(object):
         self.recordsTable.setHorizontalHeaderItem(3, __qtablewidgetitem3)
         __qtablewidgetitem4 = QTableWidgetItem()
         self.recordsTable.setHorizontalHeaderItem(4, __qtablewidgetitem4)
+        __qtablewidgetitem5 = QTableWidgetItem()
+        self.recordsTable.setHorizontalHeaderItem(5, __qtablewidgetitem5)
         self.recordsTable.setObjectName(u"recordsTable")
         self.recordsTable.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.recordsTable.setSelectionMode(QAbstractItemView.NoSelection)
@@ -160,7 +162,9 @@ class Ui_AccountsForm(object):
         ___qtablewidgetitem3 = self.recordsTable.horizontalHeaderItem(3)
         ___qtablewidgetitem3.setText(QCoreApplication.translate("AccountsForm", u"Vai tr\u00f2", None))
         ___qtablewidgetitem4 = self.recordsTable.horizontalHeaderItem(4)
-        ___qtablewidgetitem4.setText(QCoreApplication.translate("AccountsForm", u"Thao t\u00e1c", None))
+        ___qtablewidgetitem4.setText(QCoreApplication.translate("AccountsForm", u"M\u00f4n \u0111\u01b0\u1ee3c ph\u00e2n c\u00f4ng", None))
+        ___qtablewidgetitem5 = self.recordsTable.horizontalHeaderItem(5)
+        ___qtablewidgetitem5.setText(QCoreApplication.translate("AccountsForm", u"Thao t\u00e1c", None))
         self.countLabel.setText(QCoreApplication.translate("AccountsForm", u"Kh\u00f4ng c\u00f3 d\u1eef li\u1ec7u", None))
     # retranslateUi
 

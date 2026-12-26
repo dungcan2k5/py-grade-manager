@@ -35,6 +35,13 @@ class Ui_GradesForm(object):
         self.cardLayout.setSpacing(12)
         self.cardLayout.setObjectName(u"cardLayout")
         self.cardLayout.setContentsMargins(18, 16, 18, 14)
+        self.noticeBanner = QLabel(self.cardFrame)
+        self.noticeBanner.setObjectName(u"noticeBanner")
+        self.noticeBanner.setWordWrap(True)
+        self.noticeBanner.setVisible(False)
+
+        self.cardLayout.addWidget(self.noticeBanner)
+
         self.toolbarLayout = QHBoxLayout()
         self.toolbarLayout.setSpacing(12)
         self.toolbarLayout.setObjectName(u"toolbarLayout")
@@ -226,6 +233,7 @@ class Ui_GradesForm(object):
 
     def retranslateUi(self, GradesForm):
         GradesForm.setWindowTitle(QCoreApplication.translate("GradesForm", u"Qu\u1ea3n l\u00fd & Nh\u1eadp \u0111i\u1ec3m", None))
+        self.noticeBanner.setText("")
         self.searchLabel.setText(QCoreApplication.translate("GradesForm", u"T\u00ecm ki\u1ebfm:", None))
         self.searchLabel.setProperty(u"class", QCoreApplication.translate("GradesForm", u"fieldLabel", None))
         self.search.setPlaceholderText(QCoreApplication.translate("GradesForm", u"T\u00ecm theo M\u00e3 SV, H\u1ecd t\u00ean, M\u00e3 m\u00f4n ho\u1eb7c T\u00ean m\u00f4n...", None))

@@ -29,8 +29,8 @@
             <string>• Kết nối trực tiếp: Mọi thao tác thêm, sửa, xóa đều đồng bộ ngay với cơ sở dữ liệu MariaDB thông qua FastAPI backend (cấu hình API_BASE_URL trong tệp .env).
 • Quản lý &amp; Nhập điểm: Hỗ trợ thêm, sửa điểm thi, đánh dấu Cấm thi (tự động bôi đỏ cả dòng). Tìm kiếm trực tiếp theo Mã SV, Họ tên, Mã môn hoặc Tên môn học ngay trên cùng tab.
 • Phân quyền:
-  - Admin: Toàn quyền CRUD điểm thi (gồm Xóa), quản lý Sinh viên, Môn học và Tài khoản.
-  - Giảng viên: Đăng ký trực tiếp tại màn hình đăng nhập; được phép Thêm/Sửa điểm thi, tìm kiếm, xem danh sách SV/Môn học và xem/xuất báo cáo.
+  - Admin: Toàn quyền CRUD điểm thi (gồm Xóa), quản lý Sinh viên, Môn học, Tài khoản và phân công môn học cho Giảng viên.
+  - Giảng viên: Đăng ký trực tiếp tại màn hình đăng nhập; chỉ được xem, nhập/sửa điểm và xem báo cáo cho các môn học được Admin phân công.
 • Sắp xếp: Nhấn trực tiếp vào tiêu đề từng cột để sắp xếp tăng dần / giảm dần trên toàn bộ dữ liệu.
 • Thống kê &amp; Báo cáo: Xem tổng số sinh viên, tỷ lệ đạt, số SV cấm thi và biểu đồ cột phân phối điểm theo từng môn; xuất PDF và Excel (.xlsx).</string>
           </property>
