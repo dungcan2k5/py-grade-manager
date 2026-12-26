@@ -131,7 +131,9 @@ class TablePage:
         *,
         edit_fn=None,
         delete_fn=None,
+        can_edit_fn=None,
         can_delete_fn=None,
+        edit_tooltip: str = "Sửa",
         checkbox_fn=None,
         custom_cell_fn=None,
         row_style_fn=None,
@@ -207,10 +209,12 @@ class TablePage:
 
             if show_actions_col:
                 border_hex = "#FCA5A5" if bg_hex.upper() == "#FEE2E2" else "#F1F5F9"
+                allow_edit = edit_fn is not None and (can_edit_fn(rec) if can_edit_fn else True)
                 allow_del = delete_fn is not None and (can_delete_fn(rec) if can_delete_fn else True)
                 controls = make_actions_cell(
-                    on_edit=(lambda checked=False, k=key: edit_fn(k)) if edit_fn else None,
+                    on_edit=(lambda checked=False, k=key: edit_fn(k)) if allow_edit else None,
                     on_delete=(lambda checked=False, k=key: delete_fn(k)) if allow_del else None,
+                    edit_tooltip=edit_tooltip,
                     row_bg=bg_hex,
                     border_color=border_hex,
                 )

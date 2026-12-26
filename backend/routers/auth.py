@@ -120,7 +120,28 @@ def list_accounts(conn=Depends(get_db)):
         cursor.execute(
             "SELECT username, full_name, role FROM accounts ORDER BY username ASC"
         )
-        return cursor.fetchall()
+        accounts = cursor.fetchall()
+        cursor.execute(
+            """
+            SELECT ls.username, ls.subject_id, su.subject_name
+            FROM lecturer_subjects ls
+            JOIN subjects su ON su.subject_id = ls.subject_id
+            ORDER BY ls.subject_id ASC
+            """
+        )
+        assigns = cursor.fetchall()
+
+    by_user: dict[str, list[dict]] = {}
+    for row in assigns:
+        by_user.setdefault(row["username"], []).append(
+            {"subject_id": int(row["subject_id"]), "subject_name": row["subject_name"]}
+        )
+
+    for acc in accounts:
+        items = by_user.get(acc["username"], [])
+        acc["subject_ids"] = [i["subject_id"] for i in items]
+        acc["subject_names"] = [i["subject_name"] for i in items]
+    return accounts
 
 
 @accounts_router.post("", status_code=201)

@@ -5,7 +5,7 @@ from api import ROLE_ADMIN, ApiError, matches_query, normalize_text
 from .auth import register
 from .icons import svg_icon
 from .table import TablePage
-from .widgets import TITLE, confirm, form, make_pill_cell
+from .widgets import TITLE, assign_subjects_dialog, confirm, form, make_pill_cell
 
 
 class CatalogPage(TablePage):
@@ -34,6 +34,7 @@ class CatalogPage(TablePage):
                 1: lambda r: r["username"].casefold(),
                 2: lambda r: (normalize_text(r["full_name"]), r["username"].casefold()),
                 3: lambda r: (0 if r["role"].strip().lower() == ROLE_ADMIN else 1, r["username"].casefold()),
+                4: lambda r: (normalize_text(self._assigned_text(r)), r["username"].casefold()),
             }
 
         self.ui.addButton.setIcon(svg_icon("plus", 15, "#FFFFFF"))
@@ -79,9 +80,18 @@ class CatalogPage(TablePage):
                 if matches_query(query, str(r["subject_id"]), r["subject_name"]):
                     result.append(r)
             else:
-                if matches_query(query, r["username"], r["full_name"], r["role"]):
+                if matches_query(
+                    query, r["username"], r["full_name"], r["role"], self._assigned_text(r)
+                ):
                     result.append(r)
         return self.apply_sort(result)
+
+    @staticmethod
+    def _assigned_text(rec: dict) -> str:
+        if rec.get("role", "").strip().lower() == ROLE_ADMIN:
+            return "Tất cả môn học"
+        names = rec.get("subject_names") or []
+        return ", ".join(names) if names else "Chưa phân công"
 
     def refresh(self):
         records = self._filtered_records()
@@ -122,16 +132,40 @@ class CatalogPage(TablePage):
 
             self.show_rows(
                 records,
-                cells_fn=lambda r: [r["username"], r["full_name"], r["role"]],
+                cells_fn=lambda r: [r["username"], r["full_name"], r["role"], self._assigned_text(r)],
                 key_fn=lambda r: r["username"],
-                edit_fn=None,
+                edit_fn=self.assign_subjects if self.is_admin else None,
                 delete_fn=self.remove if self.is_admin else None,
+                can_edit_fn=lambda r: r["role"].strip().lower() != ROLE_ADMIN,
                 can_delete_fn=lambda r: r["username"] != self.api.username,
+                edit_tooltip="Phân công môn học",
                 custom_cell_fn=custom_role_cell,
                 center_cols={0, 1, 3},
-                stretch_cols={2},
+                stretch_cols={2, 4},
                 show_actions_col=self.is_admin,
             )
+
+    def assign_subjects(self, username: str):
+        if not self.is_admin:
+            QMessageBox.warning(self.ui, TITLE, "Chỉ Admin mới có quyền phân công môn học.")
+            return
+        rec = next((r for r in self._records if r["username"] == username), None)
+        if not rec:
+            return
+        try:
+            all_subjects = self.api.list_subjects()
+            assigned_ids = self.api.get_assigned_subjects(username)
+        except ApiError as exc:
+            QMessageBox.warning(self.ui, TITLE, str(exc))
+            return
+
+        label = f"{rec['full_name']} ({username})"
+
+        def submit(selected_ids: list[int]):
+            self.api.set_assigned_subjects(username, selected_ids)
+
+        if assign_subjects_dialog(self.ui, label, all_subjects, assigned_ids, submit):
+            self.reload_data()
 
     def create_account(self):
         if not self.is_admin:

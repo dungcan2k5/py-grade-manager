@@ -48,7 +48,7 @@ class StatisticsPage:
 
     def reload_data(self):
         try:
-            self._subjects = self.api.list_subjects()
+            self._subjects = self.api.list_subjects(only_assigned=not self.api.is_admin())
         except ApiError as exc:
             QMessageBox.warning(self.ui, TITLE, str(exc))
             return
@@ -77,7 +77,10 @@ class StatisticsPage:
 
     def refresh(self):
         try:
-            marks_rows = self.api.list_marks(subject_id=self.subject_id)
+            marks_rows = self.api.list_marks(
+                subject_id=self.subject_id,
+                only_assigned=not self.api.is_admin(),
+            )
             students = self.api.list_students()
         except ApiError as exc:
             QMessageBox.warning(self.ui, TITLE, str(exc))

@@ -76,32 +76,63 @@ def _format_row(row: dict) -> dict:
     return row
 
 
+def _check_lecturer_permission(cursor, username: str | None, subject_id: int) -> None:
+    """Nếu người thao tác là Giảng viên, chỉ cho phép nhập/sửa điểm môn đã được phân công."""
+    if not username:
+        return
+    cursor.execute("SELECT role FROM accounts WHERE username = %s", (username,))
+    acc = cursor.fetchone()
+    if not acc or str(acc.get("role", "")).strip().lower() == "admin":
+        return
+    cursor.execute(
+        "SELECT 1 FROM lecturer_subjects WHERE username = %s AND subject_id = %s",
+        (username, subject_id),
+    )
+    if not cursor.fetchone():
+        raise HTTPException(
+            status_code=403,
+            detail="Giảng viên chưa được phân công phụ trách môn học này",
+        )
+
+
 @router.get("")
 def list_marks(
     q: str | None = Query(
         default=None, description="Tìm theo mã SV, họ tên, mã môn hoặc tên môn"
     ),
     subject_id: int | None = Query(default=None, description="Lọc theo mã môn học"),
+    username: str | None = Query(
+        default=None, description="Lọc điểm theo các môn được phân công cho giảng viên"
+    ),
     conn=Depends(get_db),
 ):
-    sql = _SELECT_MARK_SQL + " WHERE 1 = 1"
+    sql = _SELECT_MARK_SQL
     params: list = []
-
-    if q and q.strip():
-        keyword = f"%{q.strip()}%"
-        sql += (
-            " AND (m.student_id LIKE %s OR st.full_name LIKE %s"
-            " OR CAST(m.subject_id AS CHAR) LIKE %s OR su.subject_name LIKE %s)"
-        )
-        params.extend([keyword, keyword, keyword, keyword])
-
-    if subject_id is not None:
-        sql += " AND m.subject_id = %s"
-        params.append(subject_id)
-
-    sql += " ORDER BY m.id ASC"
+    uname = (username or "").strip()
 
     with conn.cursor() as cursor:
+        if uname:
+            cursor.execute("SELECT role FROM accounts WHERE username = %s", (uname,))
+            acc = cursor.fetchone()
+            if acc and str(acc.get("role", "")).strip().lower() != "admin":
+                sql += " JOIN lecturer_subjects ls ON ls.subject_id = m.subject_id AND ls.username = %s"
+                params.append(uname)
+
+        sql += " WHERE 1 = 1"
+
+        if q and q.strip():
+            keyword = f"%{q.strip()}%"
+            sql += (
+                " AND (m.student_id LIKE %s OR st.full_name LIKE %s"
+                " OR CAST(m.subject_id AS CHAR) LIKE %s OR su.subject_name LIKE %s)"
+            )
+            params.extend([keyword, keyword, keyword, keyword])
+
+        if subject_id is not None:
+            sql += " AND m.subject_id = %s"
+            params.append(subject_id)
+
+        sql += " ORDER BY m.id ASC"
         cursor.execute(sql, tuple(params))
         rows = cursor.fetchall()
 
@@ -118,6 +149,8 @@ def create_mark(payload: MarkCreate, conn=Depends(get_db)):
         )
         if not cursor.fetchone():
             raise HTTPException(status_code=404, detail="Không tìm thấy môn học")
+
+        _check_lecturer_permission(cursor, payload.last_updated_by, payload.subject_id)
 
         cursor.execute(
             "SELECT student_id FROM students WHERE student_id = %s",
@@ -171,12 +204,14 @@ def update_mark(mark_id: int, payload: MarkUpdate, conn=Depends(get_db)):
     mark_val = round(payload.mark, 1)
     with conn.cursor() as cursor:
         cursor.execute(
-            "SELECT id, student_id FROM marks WHERE id = %s",
+            "SELECT id, student_id, subject_id FROM marks WHERE id = %s",
             (mark_id,),
         )
         existing = cursor.fetchone()
         if not existing:
             raise HTTPException(status_code=404, detail="Không tìm thấy bản ghi điểm")
+
+        _check_lecturer_permission(cursor, payload.last_updated_by, int(existing["subject_id"]))
 
         cursor.execute(
             """

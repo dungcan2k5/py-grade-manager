@@ -1,5 +1,5 @@
 import pymysql
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
 from database import get_db
@@ -20,19 +20,45 @@ class SubjectPayload(BaseModel):
 
 
 @router.get("")
-def list_subjects(conn=Depends(get_db)):
-    sql = """
-        SELECT
-            su.subject_id,
-            su.subject_name,
-            COUNT(m.id) AS mark_count
-        FROM subjects su
-        LEFT JOIN marks m ON m.subject_id = su.subject_id
-        GROUP BY su.subject_id, su.subject_name
-        ORDER BY su.subject_id ASC
-    """
+def list_subjects(
+    username: str | None = Query(default=None, description="Chỉ lấy môn được phân công của giảng viên"),
+    conn=Depends(get_db),
+):
+    filter_lecturer = False
+    uname = (username or "").strip()
     with conn.cursor() as cursor:
-        cursor.execute(sql)
+        if uname:
+            cursor.execute("SELECT role FROM accounts WHERE username = %s", (uname,))
+            acc = cursor.fetchone()
+            if acc and str(acc.get("role", "")).strip().lower() != "admin":
+                filter_lecturer = True
+
+        if filter_lecturer:
+            sql = """
+                SELECT
+                    su.subject_id,
+                    su.subject_name,
+                    COUNT(m.id) AS mark_count
+                FROM subjects su
+                JOIN lecturer_subjects ls
+                    ON ls.subject_id = su.subject_id AND ls.username = %s
+                LEFT JOIN marks m ON m.subject_id = su.subject_id
+                GROUP BY su.subject_id, su.subject_name
+                ORDER BY su.subject_id ASC
+            """
+            cursor.execute(sql, (uname,))
+        else:
+            sql = """
+                SELECT
+                    su.subject_id,
+                    su.subject_name,
+                    COUNT(m.id) AS mark_count
+                FROM subjects su
+                LEFT JOIN marks m ON m.subject_id = su.subject_id
+                GROUP BY su.subject_id, su.subject_name
+                ORDER BY su.subject_id ASC
+            """
+            cursor.execute(sql)
         rows = cursor.fetchall()
     for row in rows:
         row["subject_id"] = int(row["subject_id"])

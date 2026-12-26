@@ -246,8 +246,25 @@ class ApiClient:
         self._request("DELETE", f"/api/students/{student_id}")
 
     # --- Subjects ---
-    def list_subjects(self) -> list[dict]:
-        return self._request("GET", "/api/subjects") or []
+    def list_subjects(self, only_assigned: bool = False) -> list[dict]:
+        params = {}
+        if only_assigned and not self.is_admin() and self.username:
+            params["username"] = self.username
+        return self._request("GET", "/api/subjects", params=params) or []
+
+    # --- Lecturer Subject Assignments ---
+    def get_assigned_subjects(self, username: str) -> list[int]:
+        rows = self._request("GET", "/api/assignments", params={"username": username}) or []
+        return [int(r["subject_id"]) for r in rows]
+
+    def set_assigned_subjects(self, username: str, subject_ids: list[int]) -> list[int]:
+        self._require_admin("phân công môn học cho giảng viên")
+        res = self._request(
+            "PUT",
+            f"/api/assignments/{username}",
+            json={"subject_ids": [int(sid) for sid in subject_ids]},
+        )
+        return [int(sid) for sid in res.get("subject_ids", [])]
 
     def create_subject(self, subject_name: str) -> dict:
         self._require_admin("thêm môn học")
@@ -272,10 +289,12 @@ class ApiClient:
         self._request("DELETE", f"/api/subjects/{subject_id}")
 
     # --- Marks ---
-    def list_marks(self, subject_id: int | str | None = None) -> list[dict]:
+    def list_marks(self, subject_id: int | str | None = None, only_assigned: bool = False) -> list[dict]:
         params = {}
         if subject_id is not None and subject_id != "ALL":
             params["subject_id"] = int(subject_id)
+        if only_assigned and not self.is_admin() and self.username:
+            params["username"] = self.username
         rows = self._request("GET", "/api/marks", params=params) or []
         result = []
         for r in rows:

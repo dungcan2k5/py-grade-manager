@@ -116,12 +116,28 @@ class GradesPage(TablePage):
         self.reload_data()
 
     def reload_data(self):
+        only_assigned = not self.is_admin
         try:
-            self._subjects = self.api.list_subjects()
-            self._marks = self.api.list_marks()
+            self._subjects = self.api.list_subjects(only_assigned=only_assigned)
+            self._marks = self.api.list_marks(only_assigned=only_assigned)
         except ApiError as exc:
             QMessageBox.warning(self.ui, TITLE, str(exc))
             return
+
+        if only_assigned:
+            if self._subjects:
+                names = ", ".join(f"[{s['subject_id']}] {s['subject_name']}" for s in self._subjects)
+                self.ui.noticeBanner.setText(f"Môn học được phân công phụ trách: {names}")
+                self.add_btn.setEnabled(True)
+            else:
+                self.ui.noticeBanner.setText(
+                    "Tài khoản chưa được phân công môn học nào. Vui lòng liên hệ Admin để được gán môn."
+                )
+                self.add_btn.setEnabled(False)
+            self.ui.noticeBanner.show()
+        else:
+            self.ui.noticeBanner.hide()
+            self.add_btn.setEnabled(True)
 
         self.subject_combo.blockSignals(True)
         try:
@@ -237,16 +253,24 @@ class GradesPage(TablePage):
     def edit_grade(self, mark_id: int | None = None):
         try:
             students = self.api.list_students()
-            subjects = self.api.list_subjects()
+            subjects = self.api.list_subjects(only_assigned=not self.is_admin)
         except ApiError as exc:
             QMessageBox.warning(self.ui, TITLE, str(exc))
             return
 
-        if not students or not subjects:
+        if not subjects:
+            msg = (
+                "Bạn chưa được phân công môn học nào. Vui lòng liên hệ Admin để được gán môn."
+                if not self.is_admin
+                else "Cần có ít nhất 1 môn học trong cơ sở dữ liệu trước khi nhập điểm."
+            )
+            QMessageBox.information(self.ui, TITLE, msg)
+            return
+        if not students:
             QMessageBox.information(
                 self.ui,
                 TITLE,
-                "Cần có ít nhất 1 sinh viên và 1 môn học trong cơ sở dữ liệu trước khi nhập điểm.",
+                "Cần có ít nhất 1 sinh viên trong cơ sở dữ liệu trước khi nhập điểm.",
             )
             return
 

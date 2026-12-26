@@ -2,11 +2,14 @@ from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QScrollArea,
+    QVBoxLayout,
     QWidget,
 )
 
@@ -85,6 +88,7 @@ def make_actions_cell(
     *,
     on_edit=None,
     on_delete=None,
+    edit_tooltip: str = "Sửa",
     row_bg: str = "#FFFFFF",
     border_color: str = "#F1F5F9",
 ) -> QWidget:
@@ -101,7 +105,7 @@ def make_actions_cell(
 
     edit_btn = QPushButton()
     edit_btn.setCursor(Qt.PointingHandCursor)
-    edit_btn.setToolTip("Sửa")
+    edit_btn.setToolTip(edit_tooltip)
     edit_btn.setProperty("variant", "icon-edit")
     edit_btn.setIcon(svg_icon("edit", 14, "#335C91"))
     edit_btn.setIconSize(QSize(14, 14))
@@ -218,3 +222,87 @@ def form(
     result = dialog.exec()
     dialog.deleteLater()
     return result
+
+
+def assign_subjects_dialog(
+    parent,
+    lecturer_label: str,
+    all_subjects: list[dict],
+    assigned_ids: list[int],
+    submit,
+) -> bool:
+    """Hộp thoại tick chọn các môn học phân công cho một giảng viên."""
+    dialog = QDialog(parent)
+    dialog.setWindowTitle("Phân công môn học")
+    dialog.resize(460, 380)
+
+    root = QVBoxLayout(dialog)
+    root.setSpacing(12)
+    root.setContentsMargins(24, 20, 24, 20)
+
+    heading = QLabel("Phân công môn học")
+    heading.setObjectName("heading")
+    root.addWidget(heading)
+
+    hint = QLabel(f"Chọn các môn học được phép nhập/sửa điểm cho: {lecturer_label}")
+    hint.setObjectName("hintLabel")
+    hint.setWordWrap(True)
+    root.addWidget(hint)
+
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setStyleSheet("QScrollArea { border: 1px solid #E2E8F0; border-radius: 8px; background: #FFFFFF; }")
+    box_widget = QWidget()
+    box_widget.setStyleSheet("background: #FFFFFF;")
+    box_layout = QVBoxLayout(box_widget)
+    box_layout.setSpacing(10)
+    box_layout.setContentsMargins(14, 12, 14, 12)
+
+    assigned_set = {int(sid) for sid in assigned_ids}
+    checkboxes: list[tuple[int, QCheckBox]] = []
+    if all_subjects:
+        for sub in all_subjects:
+            sid = int(sub["subject_id"])
+            cb = QCheckBox(f"[{sid}] {sub['subject_name']}")
+            cb.setChecked(sid in assigned_set)
+            box_layout.addWidget(cb)
+            checkboxes.append((sid, cb))
+    else:
+        empty = QLabel("Chưa có môn học nào trong hệ thống.")
+        empty.setObjectName("hintLabel")
+        box_layout.addWidget(empty)
+    box_layout.addStretch(1)
+    scroll.setWidget(box_widget)
+    root.addWidget(scroll, 1)
+
+    error = QLabel("")
+    error.setObjectName("errorLabel")
+    error.setWordWrap(True)
+    root.addWidget(error)
+
+    btn_row = QHBoxLayout()
+    btn_row.addStretch(1)
+    cancel_btn = QPushButton("Hủy")
+    cancel_btn.clicked.connect(dialog.reject)
+    save_btn = QPushButton("Lưu phân công")
+    save_btn.setProperty("variant", "primary")
+    save_btn.setDefault(True)
+
+    def accept():
+        error.setText("")
+        selected = [sid for sid, cb in checkboxes if cb.isChecked()]
+        try:
+            submit(selected)
+        except (ValueError, PermissionError, ApiError) as exc:
+            error.setText(str(exc))
+            return
+        dialog.accept()
+
+    save_btn.clicked.connect(accept)
+    btn_row.addWidget(cancel_btn)
+    btn_row.addWidget(save_btn)
+    root.addLayout(btn_row)
+
+    res = dialog.exec()
+    dialog.deleteLater()
+    return bool(res)
