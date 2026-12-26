@@ -34,11 +34,7 @@ class Ui_AccountsForm(object):
         self.cardLayout.setSpacing(12)
         self.cardLayout.setObjectName(u"cardLayout")
         self.cardLayout.setContentsMargins(18, 16, 18, 14)
-        self.noticeBanner = QLabel(self.cardFrame)
-        self.noticeBanner.setObjectName(u"noticeBanner")
-        self.noticeBanner.setVisible(False)
 
-        self.cardLayout.addWidget(self.noticeBanner)
 
         self.toolbarLayout = QHBoxLayout()
         self.toolbarLayout.setSpacing(12)
@@ -143,7 +139,6 @@ class Ui_AccountsForm(object):
 
     def retranslateUi(self, AccountsForm):
         AccountsForm.setWindowTitle(QCoreApplication.translate("AccountsForm", u"Qu\u1ea3n l\u00fd T\u00e0i kho\u1ea3n", None))
-        self.noticeBanner.setText(QCoreApplication.translate("AccountsForm", u"Ch\u1ebf \u0111\u1ed9 ch\u1ec9 xem: Ch\u1ec9 t\u00e0i kho\u1ea3n Admin m\u1edbi c\u00f3 quy\u1ec1n t\u1ea1o ho\u1eb7c x\u00f3a t\u00e0i kho\u1ea3n trong qu\u1ea3n tr\u1ecb.", None))
         self.searchLabel.setText(QCoreApplication.translate("AccountsForm", u"T\u00ecm ki\u1ebfm t\u00e0i kho\u1ea3n:", None))
         self.searchLabel.setProperty(u"class", QCoreApplication.translate("AccountsForm", u"fieldLabel", None))
         self.search.setPlaceholderText(QCoreApplication.translate("AccountsForm", u"T\u00ecm theo T\u00ean \u0111\u0103ng nh\u1eadp, H\u1ecd t\u00ean ho\u1eb7c Vai tr\u00f2...", None))

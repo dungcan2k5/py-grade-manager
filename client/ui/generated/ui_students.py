@@ -34,11 +34,7 @@ class Ui_StudentsForm(object):
         self.cardLayout.setSpacing(12)
         self.cardLayout.setObjectName(u"cardLayout")
         self.cardLayout.setContentsMargins(18, 16, 18, 14)
-        self.noticeBanner = QLabel(self.cardFrame)
-        self.noticeBanner.setObjectName(u"noticeBanner")
-        self.noticeBanner.setVisible(False)
 
-        self.cardLayout.addWidget(self.noticeBanner)
 
         self.toolbarLayout = QHBoxLayout()
         self.toolbarLayout.setSpacing(12)
@@ -143,7 +139,6 @@ class Ui_StudentsForm(object):
 
     def retranslateUi(self, StudentsForm):
         StudentsForm.setWindowTitle(QCoreApplication.translate("StudentsForm", u"Danh s\u00e1ch Sinh vi\u00ean", None))
-        self.noticeBanner.setText(QCoreApplication.translate("StudentsForm", u"Ch\u1ebf \u0111\u1ed9 ch\u1ec9 xem: Ch\u1ec9 t\u00e0i kho\u1ea3n Admin m\u1edbi c\u00f3 quy\u1ec1n th\u00eam, s\u1eeda, x\u00f3a sinh vi\u00ean.", None))
         self.searchLabel.setText(QCoreApplication.translate("StudentsForm", u"T\u00ecm ki\u1ebfm sinh vi\u00ean:", None))
         self.searchLabel.setProperty(u"class", QCoreApplication.translate("StudentsForm", u"fieldLabel", None))
         self.search.setPlaceholderText(QCoreApplication.translate("StudentsForm", u"T\u00ecm theo M\u00e3 SV ho\u1eb7c H\u1ecd v\u00e0 t\u00ean...", None))

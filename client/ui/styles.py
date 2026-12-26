@@ -152,16 +152,6 @@ QLabel.fieldLabel {
     background: transparent;
 }
 
-QLabel#noticeBanner {
-    background-color: #EFF6FF;
-    color: #1E40AF;
-    border: 1px solid #BFDBFE;
-    border-radius: 4px;
-    padding: 8px 12px;
-    font-size: 9pt;
-    font-weight: 500;
-}
-
 /* ===== INPUTS & COMBOBOXES ===== */
 QLineEdit, QComboBox {
     background-color: #FFFFFF;

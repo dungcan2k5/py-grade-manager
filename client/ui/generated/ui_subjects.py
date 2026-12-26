@@ -34,11 +34,7 @@ class Ui_SubjectsForm(object):
         self.cardLayout.setSpacing(12)
         self.cardLayout.setObjectName(u"cardLayout")
         self.cardLayout.setContentsMargins(18, 16, 18, 14)
-        self.noticeBanner = QLabel(self.cardFrame)
-        self.noticeBanner.setObjectName(u"noticeBanner")
-        self.noticeBanner.setVisible(False)
 
-        self.cardLayout.addWidget(self.noticeBanner)
 
         self.toolbarLayout = QHBoxLayout()
         self.toolbarLayout.setSpacing(12)
@@ -143,7 +139,6 @@ class Ui_SubjectsForm(object):
 
     def retranslateUi(self, SubjectsForm):
         SubjectsForm.setWindowTitle(QCoreApplication.translate("SubjectsForm", u"Danh m\u1ee5c M\u00f4n h\u1ecdc", None))
-        self.noticeBanner.setText(QCoreApplication.translate("SubjectsForm", u"Ch\u1ebf \u0111\u1ed9 ch\u1ec9 xem: Ch\u1ec9 t\u00e0i kho\u1ea3n Admin m\u1edbi c\u00f3 quy\u1ec1n th\u00eam, s\u1eeda, x\u00f3a m\u00f4n h\u1ecdc.", None))
         self.searchLabel.setText(QCoreApplication.translate("SubjectsForm", u"T\u00ecm ki\u1ebfm m\u00f4n h\u1ecdc:", None))
         self.searchLabel.setProperty(u"class", QCoreApplication.translate("SubjectsForm", u"fieldLabel", None))
         self.search.setPlaceholderText(QCoreApplication.translate("SubjectsForm", u"T\u00ecm theo M\u00e3 m\u00f4n ho\u1eb7c T\u00ean m\u00f4n h\u1ecdc...", None))

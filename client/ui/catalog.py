@@ -39,14 +39,12 @@ class CatalogPage(TablePage):
         self.ui.addButton.setIcon(svg_icon("plus", 15, "#FFFFFF"))
         self.ui.addButton.setIconSize(QSize(15, 15))
         if self.is_admin:
-            self.ui.noticeBanner.hide()
             self.ui.addButton.show()
             if kind == "accounts":
                 self.ui.addButton.clicked.connect(self.create_account)
             else:
                 self.ui.addButton.clicked.connect(lambda: self.edit_item(None))
         else:
-            self.ui.noticeBanner.show()
             self.ui.addButton.hide()
             if hasattr(self.ui, "addSpacerLabel"):
                 self.ui.addSpacerLabel.hide()
