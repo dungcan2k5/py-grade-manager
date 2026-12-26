@@ -2,7 +2,9 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor, QPen
 from PySide6.QtWidgets import (
     QHeaderView,
+    QLabel,
     QLineEdit,
+    QVBoxLayout,
     QPushButton,
     QStyledItemDelegate,
     QTableWidgetItem,
@@ -44,6 +46,19 @@ class TablePage:
 
         if hasattr(self.ui, "recordsTable"):
             self.table = self.ui.recordsTable
+            self.ui.cardLayout.setContentsMargins(0, 0, 0, 0)
+            self.empty_text = {
+                "grades": "Chưa có điểm thi",
+                "students": "Chưa có sinh viên",
+                "subjects": "Chưa có môn học",
+                "accounts": "Chưa có tài khoản",
+            }[name]
+            self.empty = QLabel(self.table.viewport())
+            self.empty.setObjectName("emptyState")
+            self.empty.setAlignment(Qt.AlignCenter)
+            self.empty.setAttribute(Qt.WA_TransparentForMouseEvents)
+            self.empty.hide()
+            QVBoxLayout(self.table.viewport()).addWidget(self.empty)
             self.table.setItemDelegate(RowHighlightDelegate(self.table))
             header = self.table.horizontalHeader()
             header.setSectionsClickable(True)
@@ -53,6 +68,11 @@ class TablePage:
 
         if hasattr(self.ui, "search"):
             self.search = self.ui.search
+            self.search.setAccessibleName(self.ui.searchLabel.text())
+            self.ui.searchLabel.hide()
+            if hasattr(self.ui, "addSpacerLabel"):
+                self.ui.addSpacerLabel.hide()
+            self.search.setClearButtonEnabled(True)
             self.search.addAction(
                 svg_icon("search", 15, "#64748B"), QLineEdit.ActionPosition.LeadingPosition
             )
@@ -196,6 +216,11 @@ class TablePage:
                 )
                 t.setCellWidget(row_idx, actions_col, controls)
 
+        filtered = self.search.text().strip() or getattr(self, "subject_id", "ALL") != "ALL"
+        self.empty.setText("Không tìm thấy kết quả phù hợp" if filtered else self.empty_text)
+        self.empty.setVisible(not count)
+        self.ui.countLabel.setVisible(bool(count))
+        self.ui.paginationContainer.setVisible(total_pages > 1)
         self._render_pagination(total_pages)
         info = (
             f"Hiển thị {start + 1} - {start + len(visible)} trên {count} bản ghi"
@@ -210,6 +235,9 @@ class TablePage:
             child = layout.takeAt(0)
             if child.widget():
                 child.widget().deleteLater()
+
+        if total_pages <= 1:
+            return
 
         def make_btn(label: str, target_page: int, enabled: bool = True, active: bool = False):
             btn = QPushButton(label)

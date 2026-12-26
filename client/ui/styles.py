@@ -4,7 +4,7 @@ QWidget {
 }
 
 QMainWindow, QWidget#WindowForm {
-    background-color: #F1F5F9;
+    background-color: #FFFFFF;
     color: #0F172A;
 }
 
@@ -43,9 +43,9 @@ QListWidget#menu {
 }
 
 QListWidget#menu::item {
-    padding: 10px 14px;
-    margin: 3px 0px;
-    border-radius: 8px;
+    padding: 9px 10px;
+    margin: 1px 0px;
+    border-radius: 4px;
     color: #CBD5E1;
 }
 
@@ -61,29 +61,15 @@ QListWidget#menu::item:selected {
 }
 
 QFrame#userCard {
-    background-color: #1A2742;
-    border: 1px solid #263759;
-    border-radius: 10px;
-}
-
-QLabel#userLabel {
-    color: #FFFFFF;
-    font-size: 10pt;
-    font-weight: 600;
     background: transparent;
-}
-
-QLabel#roleLabel {
-    color: #94A3B8;
-    font-size: 8.5pt;
-    background: transparent;
+    border: none;
 }
 
 QPushButton#logoutButton {
     background-color: #243454;
     color: #E2E8F0;
     border: 1px solid #354A73;
-    border-radius: 7px;
+    border-radius: 4px;
     padding: 7px 12px;
     font-weight: 600;
     font-size: 9.5pt;
@@ -103,7 +89,7 @@ QFrame#topHeader {
 QLabel#appTitle {
     color: #0F172A;
     font-size: 15pt;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.4px;
     background: transparent;
 }
@@ -125,7 +111,7 @@ QPushButton#helpButton {
     background-color: #F8FAFC;
     color: #334155;
     border: 1px solid #CBD5E1;
-    border-radius: 16px;
+    border-radius: 4px;
     padding: 6px 14px;
     font-weight: 600;
     font-size: 9pt;
@@ -137,25 +123,27 @@ QPushButton#helpButton:hover {
     color: #1D4ED8;
 }
 
-/* ===== BREADCRUMB & FOOTER ===== */
-QLabel#breadcrumbLabel {
-    color: #475569;
-    font-size: 9.5pt;
-    background: transparent;
-}
-
-QLabel#versionLabel {
-    color: #64748B;
-    font-size: 8.5pt;
-    background: transparent;
-}
-
-/* ===== MAIN WHITE CARD ===== */
 QFrame#cardFrame, QFrame.card {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 10px;
+    background: #FFFFFF;
+    border: none;
 }
+
+QLabel#emptyState {
+    color: #52647A;
+    font-size: 11pt;
+}
+
+QPushButton#exportButton {
+    padding-right: 26px;
+}
+
+QMenu {
+    background: white;
+    border: 1px solid #CBD5E1;
+    padding: 4px;
+}
+QMenu::item { padding: 7px 16px; }
+QMenu::item:selected { background: #EFF6FF; color: #1D4ED8; }
 
 QLabel.fieldLabel {
     color: #475569;
@@ -168,7 +156,7 @@ QLabel#noticeBanner {
     background-color: #EFF6FF;
     color: #1E40AF;
     border: 1px solid #BFDBFE;
-    border-radius: 7px;
+    border-radius: 4px;
     padding: 8px 12px;
     font-size: 9pt;
     font-weight: 500;
@@ -179,7 +167,7 @@ QLineEdit, QComboBox {
     background-color: #FFFFFF;
     color: #0F172A;
     border: 1px solid #CBD5E1;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 6px 10px;
     min-height: 22px;
     font-size: 9.5pt;
@@ -213,7 +201,7 @@ QComboBox QAbstractItemView {
 
 /* ===== ACTION BUTTONS ===== */
 QPushButton {
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 7px 12px;
     font-size: 9.5pt;
     font-weight: 600;
@@ -278,9 +266,9 @@ QPushButton[variant="outline-pdf"]:hover {
 }
 
 QPushButton[variant="icon-edit"] {
-    background-color: #2563EB;
+    background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 4px;
     min-width: 28px;
     max-width: 28px;
@@ -289,13 +277,13 @@ QPushButton[variant="icon-edit"] {
 }
 
 QPushButton[variant="icon-edit"]:hover {
-    background-color: #1D4ED8;
+    background-color: #DBEAFE;
 }
 
 QPushButton[variant="icon-delete"] {
-    background-color: #EF4444;
+    background-color: transparent;
     border: none;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 4px;
     min-width: 28px;
     max-width: 28px;
@@ -304,7 +292,7 @@ QPushButton[variant="icon-delete"] {
 }
 
 QPushButton[variant="icon-delete"]:hover {
-    background-color: #DC2626;
+    background-color: #FECACA;
 }
 
 /* ===== PAGINATION BUTTONS ===== */
@@ -312,14 +300,14 @@ QPushButton[variant="page"] {
     background-color: transparent;
     color: #475569;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 4px 10px;
     min-width: 28px;
     font-weight: 500;
 }
 
 QPushButton[variant="page"]:hover {
-    background-color: #F1F5F9;
+    background-color: #FFFFFF;
     color: #0F172A;
 }
 
@@ -333,7 +321,7 @@ QPushButton[variant="page-active"] {
     background-color: #EFF6FF;
     color: #2563EB;
     border: 1px solid #BFDBFE;
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 4px 10px;
     min-width: 28px;
     font-weight: 700;
@@ -344,7 +332,7 @@ QPushButton[variant="page-active"] {
 QTableWidget#recordsTable, QTableWidget#summaryTable {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 8px;
+    border-radius: 4px;
     gridline-color: #E2E8F0;
     selection-background-color: #DBEAFE;
     selection-color: #0F172A;
@@ -357,7 +345,7 @@ QHeaderView::section {
     color: #334155;
     font-weight: 700;
     font-size: 9pt;
-    padding: 10px 10px;
+    padding: 8px 6px;
     border: none;
     border-bottom: 1.5px solid #E2E8F0;
     border-right: 1px solid #F1F5F9;
@@ -397,14 +385,14 @@ QCheckBox::indicator:checked {
 QFrame.kpiCard {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 12px 16px;
 }
 
 QFrame.kpiCardRed {
     background-color: #FEF2F2;
     border: 1px solid #FECACA;
-    border-radius: 10px;
+    border-radius: 4px;
     padding: 12px 16px;
 }
 
@@ -418,28 +406,28 @@ QLabel.kpiTitle {
 QLabel.kpiValue {
     color: #0F172A;
     font-size: 18pt;
-    font-weight: 800;
+    font-weight: 600;
     background: transparent;
 }
 
 QLabel.kpiValueBlue {
     color: #2563EB;
     font-size: 18pt;
-    font-weight: 800;
+    font-weight: 600;
     background: transparent;
 }
 
 QLabel.kpiValueGreen {
     color: #16A34A;
     font-size: 18pt;
-    font-weight: 800;
+    font-weight: 600;
     background: transparent;
 }
 
 QLabel.kpiValueRed {
     color: #DC2626;
     font-size: 18pt;
-    font-weight: 800;
+    font-weight: 600;
     background: transparent;
 }
 

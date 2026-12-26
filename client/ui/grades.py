@@ -2,7 +2,7 @@ from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMenu, QMessageBox, QPushButton, QVBoxLayout, QWidget
 
 from api import ApiError, matches_query, normalize_text
 from reports import export_grades_excel, export_grades_pdf
@@ -41,7 +41,6 @@ class GradesPage(TablePage):
         self.is_admin = api.is_admin()
         self.subject_id: int | str = subject_id
         self.selected: set[int] = set()
-        self._syncing_sort = False
         self._marks: list[dict] = []
         self._subjects: list[dict] = []
 
@@ -58,30 +57,59 @@ class GradesPage(TablePage):
         self.subject_combo = self.ui.subjectCombo
         self.subject_combo.currentIndexChanged.connect(self.change_subject)
 
-        self.sort_combo = self.ui.sortCombo
+        self.ui.subjectLabel.hide()
+        self.subject_combo.setAccessibleName("Môn học")
+        self.ui.actionsSpacerLabel.hide()
+        self.ui.sortLabel.hide()
+        self.ui.sortCombo.hide()
+        self.ui.toolbarLayout.setStretch(2, 0)
+        self.ui.hintLabel.hide()
+        self.ui.subSpacer.changeSize(0, 0)
+        self.search.setMinimumWidth(145)
+        self.search.setPlaceholderText("Tìm sinh viên hoặc môn học")
+        header = self.table.horizontalHeader()
+        header.setToolTip("Nhấn để sắp xếp · Chuột phải để chọn cách sắp xếp")
+        header.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.sort_menu = QMenu(header)
         for label, col, order in SORT_PRESETS:
-            self.sort_combo.addItem(label, (col, order))
-        self.sort_combo.currentIndexChanged.connect(self.on_sort_combo_changed)
+            self.sort_menu.addAction(label, partial(self.set_sort, col, order))
+        header.customContextMenuRequested.connect(
+            lambda pos: self.sort_menu.popup(header.viewport().mapToGlobal(pos))
+        )
 
         self.add_btn = self.ui.addButton
         self.refresh_btn = self.ui.refreshButton
-        self.pdf_btn = self.ui.pdfButton
-        self.excel_btn = self.ui.excelButton
         self.all_box = self.ui.selectAll
+        self.all_box.setText("")
+        self.all_box.setAccessibleName("Chọn tất cả trên trang này")
+        self.all_box.setToolTip(self.all_box.accessibleName())
+        header.setFixedHeight(40)
+        self.check_holder = QWidget(header.viewport())
+        layout = QVBoxLayout(self.check_holder)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.all_box, 0, Qt.AlignCenter)
+        header.geometriesChanged.connect(self.position_checkbox)
+        self.table.horizontalScrollBar().valueChanged.connect(self.position_checkbox)
+        self.position_checkbox()
 
         self.add_btn.setIcon(svg_icon("plus", 15, "#FFFFFF"))
         self.add_btn.setIconSize(QSize(15, 15))
-        self.refresh_btn.setIcon(svg_icon("refresh", 15, "#FFFFFF"))
-        self.refresh_btn.setIconSize(QSize(15, 15))
-        self.pdf_btn.setIcon(svg_icon("pdf", 15, "#DC2626"))
-        self.pdf_btn.setIconSize(QSize(15, 15))
-        self.excel_btn.setIcon(svg_icon("excel", 15, "#15803D"))
-        self.excel_btn.setIconSize(QSize(15, 15))
+        self.refresh_btn.setProperty("variant", "secondary")
+        self.refresh_btn.setText("Làm mới")
+        self.export_btn = QPushButton("Xuất tệp", self.ui.cardFrame)
+        self.export_btn.setObjectName("exportButton")
+        self.export_btn.setEnabled(False)
+        menu = QMenu(self.export_btn)
+        menu.addAction("Xuất PDF", partial(self.download, "pdf"))
+        menu.addAction("Xuất Excel", partial(self.download, "xlsx"))
+        self.export_btn.setMenu(menu)
+        self.ui.pdfButton.hide()
+        self.ui.excelButton.hide()
+        self.ui.actionButtons.addWidget(self.export_btn)
+        self.ui.actionButtons.addWidget(self.add_btn)
 
         self.add_btn.clicked.connect(lambda: self.edit_grade())
         self.refresh_btn.clicked.connect(self.reload_data)
-        self.pdf_btn.clicked.connect(lambda: self.download("pdf"))
-        self.excel_btn.clicked.connect(lambda: self.download("xlsx"))
         self.all_box.clicked.connect(self.select_page)
 
         self.set_sort(2, Qt.AscendingOrder, refresh=False)
@@ -120,23 +148,9 @@ class GradesPage(TablePage):
         self.selected.clear()
         self.go(0)
 
-    def on_sort_combo_changed(self):
-        if self._syncing_sort:
-            return
-        data = self.sort_combo.currentData()
-        if data:
-            col, order = data
-            self.set_sort(col, order, refresh=True)
-
-    def on_sort_changed(self, col: int, order: Qt.SortOrder):
-        self._syncing_sort = True
-        try:
-            for i in range(self.sort_combo.count()):
-                if self.sort_combo.itemData(i) == (col, order):
-                    self.sort_combo.setCurrentIndex(i)
-                    return
-        finally:
-            self._syncing_sort = False
+    def position_checkbox(self):
+        header = self.table.horizontalHeader()
+        self.check_holder.setGeometry(header.sectionViewportPosition(0), 0, 42, header.height())
 
     def filtered_rows(self) -> list[dict]:
         query = self.search.text()
@@ -157,6 +171,8 @@ class GradesPage(TablePage):
 
     def refresh(self):
         rows = self.filtered_rows()
+        self.export_btn.setEnabled(bool(rows))
+        self.all_box.setEnabled(bool(rows))
 
         def row_style(rec: dict):
             if rec["is_banned"]:
@@ -168,10 +184,10 @@ class GradesPage(TablePage):
                 border_hex = "#FCA5A5" if rec["is_banned"] else "#F1F5F9"
                 if rec["is_banned"]:
                     return make_pill_cell(
-                        "Cấm thi", "#DC2626", "#FFFFFF", row_bg=row_bg, border_color=border_hex
+                        "Cấm thi", row_bg, "#991B1B", row_bg=row_bg, border_color=border_hex
                     )
                 return make_pill_cell(
-                    "Đủ điều kiện", "#16A34A", "#FFFFFF", row_bg=row_bg, border_color=border_hex
+                    "Đủ điều kiện", row_bg, "#166534", row_bg=row_bg, border_color=border_hex
                 )
             return None
 

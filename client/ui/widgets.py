@@ -103,7 +103,7 @@ def make_actions_cell(
     edit_btn.setCursor(Qt.PointingHandCursor)
     edit_btn.setToolTip("Sửa")
     edit_btn.setProperty("variant", "icon-edit")
-    edit_btn.setIcon(svg_icon("edit", 14, "#FFFFFF"))
+    edit_btn.setIcon(svg_icon("edit", 14, "#335C91"))
     edit_btn.setIconSize(QSize(14, 14))
     if on_edit:
         edit_btn.clicked.connect(on_edit)
@@ -116,7 +116,7 @@ def make_actions_cell(
     delete_btn.setCursor(Qt.PointingHandCursor)
     delete_btn.setToolTip("Xóa")
     delete_btn.setProperty("variant", "icon-delete")
-    delete_btn.setIcon(svg_icon("delete", 14, "#FFFFFF"))
+    delete_btn.setIcon(svg_icon("delete", 14, "#B42318"))
     delete_btn.setIconSize(QSize(14, 14))
     if on_delete:
         delete_btn.clicked.connect(on_delete)

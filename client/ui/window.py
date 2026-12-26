@@ -9,11 +9,11 @@ from .statistics import StatisticsPage
 from .widgets import TITLE, confirm, load_ui
 
 MENU_ITEMS = [
-    ("grades", "Quản lý & Nhập điểm"),
-    ("students", "Danh sách Sinh viên"),
-    ("subjects", "Danh mục Môn học"),
-    ("reports", "Thống kê & Báo cáo"),
-    ("accounts", "Quản lý Tài khoản"),
+    ("grades", "Điểm thi"),
+    ("students", "Sinh viên"),
+    ("subjects", "Môn học"),
+    ("reports", "Thống kê"),
+    ("accounts", "Tài khoản"),
 ]
 
 
@@ -46,29 +46,34 @@ class Window(QMainWindow):
         self.menu = root.menu
         self.area = root.pageContainer.layout()
 
-        root.brandLogo.setPixmap(svg_pixmap("brand", 34))
-        root.userAvatar.setPixmap(svg_pixmap("avatar_dark", 34))
-        root.headerAvatar.setPixmap(svg_pixmap("avatar", 32))
-
-        root.userLabel.setTextFormat(Qt.PlainText)
-        root.userLabel.setText(full_name)
-        root.roleLabel.setTextFormat(Qt.PlainText)
-        root.roleLabel.setText(f"[{role_display}]")
-
+        root.sidebarFrame.setFixedWidth(190)
+        root.brand.setText("EMS")
+        root.brandLogo.setPixmap(svg_pixmap("brand", 28))
+        root.userAvatar.hide()
+        root.userLabel.hide()
+        root.roleLabel.hide()
+        root.userCardLayout.setContentsMargins(0, 0, 0, 0)
+        root.breadcrumbLabel.hide()
+        root.versionLabel.hide()
+        root.headerAvatar.hide()
+        root.contentLayout.setContentsMargins(20, 16, 20, 12)
+        root.headerLayout.setContentsMargins(20, 6, 20, 6)
+        root.topHeader.setFixedHeight(56)
         root.headerUserLabel.setTextFormat(Qt.PlainText)
         root.headerUserLabel.setText(full_name)
         root.headerRoleLabel.setTextFormat(Qt.PlainText)
         root.headerRoleLabel.setText(role_display)
-        root.versionLabel.setText(f"API: {self.api.base_url}  •  v1.0.0")
+        root.helpButton.setToolTip(f"API: {self.api.base_url}  •  v1.0.0")
 
-        root.helpButton.setIcon(svg_icon("help", 15, "#334155"))
-        root.helpButton.setIconSize(QSize(15, 15))
         root.logoutButton.setIcon(svg_icon("logout", 15, "#E2E8F0"))
         root.logoutButton.setIconSize(QSize(15, 15))
 
-        for i, (icon_name, _) in enumerate(MENU_ITEMS):
+        for i, (icon_name, label) in enumerate(MENU_ITEMS):
             item = self.menu.item(i)
             if item:
+                if icon_name == "accounts" and not self.api.is_admin():
+                    label = "Tra cứu tài khoản"
+                item.setText(label)
                 item.setIcon(svg_icon(icon_name, 18, "#E2E8F0"))
 
         root.helpButton.clicked.connect(self.help)
@@ -102,11 +107,8 @@ class Window(QMainWindow):
             old_widget.hide()
             old_widget.deleteLater()
 
-        _, title = MENU_ITEMS[index]
-        self.root.breadcrumbLabel.setText(
-            f'<span style="color:#2563EB; font-weight:600;">Trang chủ</span>'
-            f' &nbsp;›&nbsp; <span style="color:#0F172A; font-weight:700;">{title}</span>'
-        )
+        title = self.menu.item(index).text()
+        self.root.appTitle.setText("Quản lý điểm thi" if index == 0 else title)
 
         if index == 0:
             page = GradesPage(self.api, self.subject_id)
